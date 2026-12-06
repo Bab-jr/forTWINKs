@@ -1,0 +1,6 @@
+# local postgres
+.pgdata/
+.pgsocket/
+
+# secrets
+.env
