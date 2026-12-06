@@ -61,11 +61,11 @@
           pgStop
         ];
 
-        sheHook = ''
+        shellHook = ''
           export PGDATA="$PWD/.pgdata"
           export PGHOST="$PWD/.pgsocket"
           export PGDATABASE="app"
-          export DATABASE_URL="postgresql://$PGDATABASE?host=$PGHOST"
+          export DATABASE_URL="postgresql:///$PGDATABASE?host=$PGHOST"
 
           echo "Node $(node -v) | $(python --version) | $(postgres --version)"
           echo "pg-start / pg-stop to manage the local Postgres"
