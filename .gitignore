@@ -1,0 +1,23 @@
+# local postgres
+.pgdata/
+.pgsocket/
+
+# secrets
+.env
+
+# Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+db.sqlite3
+staticfiles/
+media/
+
+# Node / Vite / React
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+npm-debug.log*
+pnpm-debug.log*
