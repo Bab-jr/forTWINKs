@@ -8,7 +8,7 @@ class User(AbstractUser):
         STUDENT = 2, 'Student'
     # id (automated)
     name = models.CharField(max_length=255)
-    student_number = models.IntegerField()
+    student_number = models.CharField( max_length=9, unique=True,)
     role = models.IntegerField(choices=Role, default=Role.STUDENT)
     # Use user.enrolled_classes.all() for a student's enrolled classes,
     # and use user.tutored_classes.all() for a student's tutored classes.
@@ -27,8 +27,8 @@ class Class(models.Model):
 
 # Base class for a pool of ongoing requests
 class Request(models.Model):
-    class Status(models.TextChoice):
-        Pending = "pending", "Pending"
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
         APPROVED = "approved", "Approved"
         REJECTED = "rejected", "Rejected"
 
@@ -48,12 +48,6 @@ class Request(models.Model):
     def sender_name(self):
         return self.user.name
 
-    time = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        abstract = True
-
-# Requests if the user can join a class
 class ClassJoinRequest(Request):
     # the class they want to enroll in
     requested_class = models.ForeignKey(Class, on_delete=models.CASCADE)

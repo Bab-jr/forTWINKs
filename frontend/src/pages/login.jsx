@@ -20,10 +20,10 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await fetch("/api/auth/login/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: sID, password }),
+        body: JSON.stringify({ student_number: sID, password }),
       });
 
       if (res.status === 401)
