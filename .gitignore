@@ -1,1 +1,27 @@
 # Created by venv; see https://docs.python.org/3/library/venv.html
+
+# Python virtual environments
+/.venv/
+/venv/
+/env/
+/.Python
+/Include/
+/Lib/
+/Scripts/
+/pyvenv.cfg
+__pycache__/
+*.py[cod]
+
+# Frontend dependencies and build output
+**/node_modules/
+**/dist/
+
+# Local tooling and generated files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+*.log
+.DS_Store
+Thumbs.db
