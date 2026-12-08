@@ -11,14 +11,16 @@ class User(AbstractUser):
     name = models.CharField(max_length=255)
     student_number = models.IntegerField()
     role = models.IntegerField(choices=Role, default=Role.STUDENT)
+    # Use user.enrolled_classes.all() for a student's enrolled classes,
+    # and use user.tutored_classes.all() for a student's tutored classes.
 
 class Class(models.Model):
     # id (automated)
     subject = models.CharField(max_length=255)
     time = models.DateTimeField()
     venue = models.CharField(max_length=255)
-    attendees = models.ManyToManyField(User, blank=True)
-    tutor = models.ForeignKey(User)
+    attendees = models.ManyToManyField(User, blank=True, related_name='enrolled_classes')
+    tutor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='tutored_classes')
 
 class Request(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
