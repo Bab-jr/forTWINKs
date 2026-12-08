@@ -1,8 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-# Create your models here.
-
 class User(AbstractUser):
     class Role(models.IntegerChoices):
         ADMIN = 1, 'Admin'
@@ -14,6 +12,9 @@ class User(AbstractUser):
     # Use user.enrolled_classes.all() for a student's enrolled classes,
     # and use user.tutored_classes.all() for a student's tutored classes.
 
+    USERNAME_FIELD = "student_number"
+    REQUIRED_FIELDS = ["username", "name", "email"]
+
 class Class(models.Model):
     # id (automated)
     subject = models.CharField(max_length=255)
@@ -23,7 +24,17 @@ class Class(models.Model):
     tutor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='tutored_classes')
 
 class Request(models.Model):
+    class Status(models.TextChoice):
+        Pending = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
     user = models.ForeignKey(User, on_delete=models.CASCADE)
+    time = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+
+    class Meta:
+        abstract = True
     # sender_number: can be queried from user_id
 
     @property
@@ -41,9 +52,9 @@ class Request(models.Model):
 
 class ClassJoinRequest(Request):
     # the class they want to enroll in
-    requested_class = models.CharField(max_length=255)
+    requested_class = models.ForeignKey(Class, on_delete=models.CASCADE)
 
 class TutorRequest(Request):
-    requested_class = models.ForeignKey(Class)
+    requested_class = models.ForeignKey(Class, on_delete=models.CASCADE)
     # will be filled on the form
     qualifications = models.TextField()
