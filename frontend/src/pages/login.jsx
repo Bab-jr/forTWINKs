@@ -94,7 +94,7 @@ export default function Login() {
 
         <p className="text-sm text-center text-gray-600">
           No account yet?{" "}
-          <a href="/signup" className="text-green-600 hover:underline">
+          <a href="/register" className="text-green-600 hover:underline">
             Sign up
           </a>
         </p>
