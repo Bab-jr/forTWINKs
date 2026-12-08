@@ -1,31 +1,40 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
+  const [sID, setSID] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (!email || !password) {
-      setError("Enter your email and password.");
+    if (!sID || !password) {
+      setError("Enter your student number and password.");
       return;
     }
 
     setLoading(true);
+
     try {
-      // TODO: replace with your real API call
-      // const res = await fetch("/api/login", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify({ email, password }),
-      // });
-      // if (!res.ok) throw new Error("Invalid email or password.");
-      // const data = await res.json();
-      console.log("Logging in with", { email, password });
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: sID, password }),
+      });
+
+      if (res.status === 401)
+        throw new Error("Invalid student number or password.");
+      if (!res.ok) throw new Error("Something went wrong. Try again.");
+
+      const { access, refresh } = await res.json();
+      localStorage.setItem("access", access);
+      localStorage.setItem("refresh", refresh);
+
+      navigate("/home", { replace: true });
     } catch (err) {
       setError(err.message || "Something went wrong. Try again.");
     } finally {
@@ -43,20 +52,20 @@ export default function Login() {
 
         {error && (
           <p role="alert" className="text-sm text-red-600">
-            {error}
+            {" "}
+            {error}{" "}
           </p>
         )}
 
         <div className="space-y-1">
-          <label htmlFor="email" className="text-sm text-gray-700">
-            Email
+          <label htmlFor="sID" className="text-sm text-gray-700">
+            Student Number
           </label>
           <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            id="sID"
+            type="sID"
+            value={sID}
+            onChange={(e) => setSID(e.target.value)}
             className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
@@ -78,14 +87,14 @@ export default function Login() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue-600 text-white rounded py-2 font-medium hover:bg-blue-700 disabled:opacity-50"
+          className="w-full bg-green-600 text-white rounded py-2 font-medium hover:bg-green-700 disabled:opacity-50"
         >
           {loading ? "Logging in..." : "Log in"}
         </button>
 
         <p className="text-sm text-center text-gray-600">
           No account yet?{" "}
-          <a href="/signup" className="text-blue-600 hover:underline">
+          <a href="/signup" className="text-green-600 hover:underline">
             Sign up
           </a>
         </p>

@@ -1,7 +1,12 @@
-import Login from './pages/login.jsx'
+import { Routes, Route, Navigate } from "react-router-dom";
+import Login from "./pages/login.jsx";
 
-function App() {
-  return <Login />
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/home" element={<div> Home (placeholder)</div>} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
 }
-
-export default App
