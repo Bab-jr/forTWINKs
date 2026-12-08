@@ -1,1 +1,0 @@
-/nix/store/p03v87wgjmqrb0nn7fqh60pf58nyggj7-postgresql-16.16/bin/postgres "-D" "/home/uther/Projects/forTWINKs/.pgdata" "-k" "/home/uther/Projects/forTWINKs/.pgsocket" "-c" "listen_addresses="
