@@ -1,1 +1,17 @@
-# Created by venv; see https://docs.python.org/3/library/venv.html
+## Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+db.sqlite3
+.env
+
+# Node / Vite
+node_modules/
+dist/
+.env.local
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store Created by venv; see https://docs.python.org/3/library/venv.html
