@@ -1,0 +1,125 @@
+2026-12-06 09:26:17.995 PST [33956] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit
+2026-12-06 09:26:17.997 PST [33956] LOG:  listening on Unix socket "/home/uther/Projects/forTWINKs/.pgsocket/.s.PGSQL.5432"
+2026-12-06 09:26:18.004 PST [33959] LOG:  database system was shut down at 2026-12-06 09:26:17 PST
+2026-12-06 09:26:18.011 PST [33956] LOG:  database system is ready to accept connections
+2026-12-06 09:26:24.901 PST [33956] LOG:  received fast shutdown request
+2026-12-06 09:26:24.903 PST [33956] LOG:  aborting any active transactions
+2026-12-06 09:26:24.905 PST [33956] LOG:  background worker "logical replication launcher" (PID 33962) exited with exit code 1
+2026-12-06 09:26:24.905 PST [33957] LOG:  shutting down
+2026-12-06 09:26:24.907 PST [33957] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 09:26:25.050 PST [33957] LOG:  checkpoint complete: wrote 965 buffers (5.9%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.016 s, sync=0.121 s, total=0.145 s; sync files=301, longest=0.002 s, average=0.001 s; distance=4556 kB, estimate=4556 kB; lsn=0/19D9438, redo lsn=0/19D9438
+2026-12-06 09:26:25.059 PST [33956] LOG:  database system is shut down
+2026-12-06 09:27:28.011 PST [34307] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit
+2026-12-06 09:27:28.012 PST [34307] LOG:  listening on Unix socket "/home/uther/Projects/forTWINKs/.pgsocket/.s.PGSQL.5432"
+2026-12-06 09:27:28.019 PST [34310] LOG:  database system was shut down at 2026-12-06 09:26:25 PST
+2026-12-06 09:27:28.025 PST [34307] LOG:  database system is ready to accept connections
+2026-12-06 09:27:28.091 PST [34315] ERROR:  database "app" already exists
+2026-12-06 09:27:28.091 PST [34315] STATEMENT:  CREATE DATABASE app;
+2026-12-06 09:27:32.575 PST [34307] LOG:  received fast shutdown request
+2026-12-06 09:27:32.576 PST [34307] LOG:  aborting any active transactions
+2026-12-06 09:27:32.579 PST [34307] LOG:  background worker "logical replication launcher" (PID 34313) exited with exit code 1
+2026-12-06 09:27:32.579 PST [34308] LOG:  shutting down
+2026-12-06 09:27:32.581 PST [34308] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 09:27:32.594 PST [34308] LOG:  checkpoint complete: wrote 4 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.003 s, total=0.016 s; sync files=3, longest=0.002 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/19D94B0, redo lsn=0/19D94B0
+2026-12-06 09:27:32.600 PST [34307] LOG:  database system is shut down
+2026-12-06 09:31:00.272 PST [35372] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit
+2026-12-06 09:31:00.274 PST [35372] LOG:  listening on Unix socket "/home/uther/Projects/forTWINKs/.pgsocket/.s.PGSQL.5432"
+2026-12-06 09:31:00.281 PST [35375] LOG:  database system was shut down at 2026-12-06 09:27:32 PST
+2026-12-06 09:31:00.287 PST [35372] LOG:  database system is ready to accept connections
+2026-12-06 09:31:00.354 PST [35380] ERROR:  database "app" already exists
+2026-12-06 09:31:00.354 PST [35380] STATEMENT:  CREATE DATABASE app;
+2026-12-06 09:32:28.400 PST [35673] FATAL:  lock file "postmaster.pid" already exists
+2026-12-06 09:32:28.400 PST [35673] HINT:  Is another postmaster (PID 35372) running in data directory "/home/uther/Projects/forTWINKs/.pgdata"?
+2026-12-06 09:32:28.494 PST [35678] ERROR:  database "app" already exists
+2026-12-06 09:32:28.494 PST [35678] STATEMENT:  CREATE DATABASE app;
+2026-12-06 09:32:35.846 PST [35372] LOG:  received fast shutdown request
+2026-12-06 09:32:35.847 PST [35372] LOG:  aborting any active transactions
+2026-12-06 09:32:35.849 PST [35372] LOG:  background worker "logical replication launcher" (PID 35378) exited with exit code 1
+2026-12-06 09:32:35.849 PST [35373] LOG:  shutting down
+2026-12-06 09:32:35.851 PST [35373] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 09:32:35.869 PST [35373] LOG:  checkpoint complete: wrote 46 buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.007 s, total=0.020 s; sync files=11, longest=0.002 s, average=0.001 s; distance=272 kB, estimate=272 kB; lsn=0/1A1D648, redo lsn=0/1A1D648
+2026-12-06 09:32:35.876 PST [35372] LOG:  database system is shut down
+2026-12-06 09:32:38.035 PST [35712] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit
+2026-12-06 09:32:38.037 PST [35712] LOG:  listening on Unix socket "/home/uther/Projects/forTWINKs/.pgsocket/.s.PGSQL.5432"
+2026-12-06 09:32:38.045 PST [35715] LOG:  database system was shut down at 2026-12-06 09:32:35 PST
+2026-12-06 09:32:38.050 PST [35712] LOG:  database system is ready to accept connections
+2026-12-06 09:32:38.109 PST [35720] ERROR:  database "app" already exists
+2026-12-06 09:32:38.109 PST [35720] STATEMENT:  CREATE DATABASE app;
+2026-12-06 09:33:03.971 PST [35712] LOG:  received fast shutdown request
+2026-12-06 09:33:03.973 PST [35712] LOG:  aborting any active transactions
+2026-12-06 09:33:03.975 PST [35712] LOG:  background worker "logical replication launcher" (PID 35718) exited with exit code 1
+2026-12-06 09:33:03.975 PST [35713] LOG:  shutting down
+2026-12-06 09:33:03.977 PST [35713] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 09:33:03.989 PST [35713] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.002 s, total=0.014 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1A1D6F8, redo lsn=0/1A1D6F8
+2026-12-06 09:33:03.995 PST [35712] LOG:  database system is shut down
+2026-12-06 09:33:07.618 PST [35895] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit
+2026-12-06 09:33:07.620 PST [35895] LOG:  listening on Unix socket "/home/uther/Projects/forTWINKs/.pgsocket/.s.PGSQL.5432"
+2026-12-06 09:33:07.627 PST [35898] LOG:  database system was shut down at 2026-12-06 09:33:03 PST
+2026-12-06 09:33:07.633 PST [35895] LOG:  database system is ready to accept connections
+2026-12-06 09:33:07.696 PST [35903] ERROR:  database "app" already exists
+2026-12-06 09:33:07.696 PST [35903] STATEMENT:  CREATE DATABASE app;
+2026-12-06 09:35:58.591 PST [36714] FATAL:  lock file "postmaster.pid" already exists
+2026-12-06 09:35:58.591 PST [36714] HINT:  Is another postmaster (PID 35895) running in data directory "/home/uther/Projects/forTWINKs/.pgdata"?
+2026-12-06 09:35:58.686 PST [36716] ERROR:  database "app" already exists
+2026-12-06 09:35:58.686 PST [36716] STATEMENT:  CREATE DATABASE app;
+2026-12-06 09:36:02.655 PST [35895] LOG:  received fast shutdown request
+2026-12-06 09:36:02.656 PST [35895] LOG:  aborting any active transactions
+2026-12-06 09:36:02.659 PST [35895] LOG:  background worker "logical replication launcher" (PID 35901) exited with exit code 1
+2026-12-06 09:36:02.659 PST [35896] LOG:  shutting down
+2026-12-06 09:36:02.660 PST [35896] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 09:36:02.672 PST [35896] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.002 s, total=0.014 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1A1D7A8, redo lsn=0/1A1D7A8
+2026-12-06 09:36:02.679 PST [35895] LOG:  database system is shut down
+2026-12-06 09:36:05.449 PST [36751] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit
+2026-12-06 09:36:05.451 PST [36751] LOG:  listening on Unix socket "/home/uther/Projects/forTWINKs/.pgsocket/.s.PGSQL.5432"
+2026-12-06 09:36:05.458 PST [36754] LOG:  database system was shut down at 2026-12-06 09:36:02 PST
+2026-12-06 09:36:05.465 PST [36751] LOG:  database system is ready to accept connections
+2026-12-06 09:36:05.531 PST [36759] ERROR:  database "app" already exists
+2026-12-06 09:36:05.531 PST [36759] STATEMENT:  CREATE DATABASE app;
+2026-12-06 09:36:35.574 PST [36751] LOG:  received fast shutdown request
+2026-12-06 09:36:35.575 PST [36751] LOG:  aborting any active transactions
+2026-12-06 09:36:35.577 PST [36751] LOG:  background worker "logical replication launcher" (PID 36757) exited with exit code 1
+2026-12-06 09:36:35.577 PST [36752] LOG:  shutting down
+2026-12-06 09:36:35.579 PST [36752] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 09:36:35.591 PST [36752] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.002 s, total=0.014 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1A1D858, redo lsn=0/1A1D858
+2026-12-06 09:36:35.598 PST [36751] LOG:  database system is shut down
+2026-12-06 09:36:40.681 PST [36919] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit
+2026-12-06 09:36:40.683 PST [36919] LOG:  listening on Unix socket "/home/uther/Projects/forTWINKs/.pgsocket/.s.PGSQL.5432"
+2026-12-06 09:36:40.690 PST [36922] LOG:  database system was shut down at 2026-12-06 09:36:35 PST
+2026-12-06 09:36:40.697 PST [36919] LOG:  database system is ready to accept connections
+2026-12-06 09:36:40.762 PST [36927] ERROR:  database "app" already exists
+2026-12-06 09:36:40.762 PST [36927] STATEMENT:  CREATE DATABASE app;
+2026-12-06 09:41:40.790 PST [36920] LOG:  checkpoint starting: time
+2026-12-06 09:41:40.808 PST [36920] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.002 s, total=0.018 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1A1D940, redo lsn=0/1A1D908
+2026-12-06 09:46:40.908 PST [36920] LOG:  checkpoint starting: time
+2026-12-06 09:46:52.204 PST [36920] LOG:  checkpoint complete: wrote 113 buffers (0.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=11.236 s, sync=0.045 s, total=11.297 s; sync files=97, longest=0.005 s, average=0.001 s; distance=484 kB, estimate=484 kB; lsn=0/1A969D8, redo lsn=0/1A969A0
+2026-12-06 09:57:42.868 PST [43330] FATAL:  lock file "postmaster.pid" already exists
+2026-12-06 09:57:42.868 PST [43330] HINT:  Is another postmaster (PID 36919) running in data directory "/home/uther/Projects/forTWINKs/.pgdata"?
+2026-12-06 09:57:42.971 PST [43332] ERROR:  database "app" already exists
+2026-12-06 09:57:42.971 PST [43332] STATEMENT:  CREATE DATABASE app;
+2026-12-06 09:57:46.846 PST [36919] LOG:  received fast shutdown request
+2026-12-06 09:57:46.850 PST [36919] LOG:  aborting any active transactions
+2026-12-06 09:57:46.853 PST [36919] LOG:  background worker "logical replication launcher" (PID 36925) exited with exit code 1
+2026-12-06 09:57:46.853 PST [36920] LOG:  shutting down
+2026-12-06 09:57:46.855 PST [36920] LOG:  checkpoint starting: shutdown immediate
+2026-12-06 09:57:46.867 PST [36920] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.015 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=435 kB; lsn=0/1A96A88, redo lsn=0/1A96A88
+2026-12-06 09:57:46.876 PST [36919] LOG:  database system is shut down
+2026-12-06 12:26:39.023 PST [3732] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit
+2026-12-06 12:26:39.025 PST [3732] LOG:  listening on Unix socket "/home/uther/Projects/forTWINKs/.pgsocket/.s.PGSQL.5432"
+2026-12-06 12:26:39.037 PST [3735] LOG:  database system was shut down at 2026-12-06 09:57:46 PST
+2026-12-06 12:26:39.049 PST [3732] LOG:  database system is ready to accept connections
+2026-12-06 12:26:39.088 PST [3740] ERROR:  database "app" already exists
+2026-12-06 12:26:39.088 PST [3740] STATEMENT:  CREATE DATABASE app;
+2026-12-06 12:31:39.137 PST [3733] LOG:  checkpoint starting: time
+2026-12-06 12:31:39.263 PST [3733] LOG:  checkpoint complete: wrote 4 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.105 s, sync=0.005 s, total=0.127 s; sync files=3, longest=0.004 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=0/1A96B70, redo lsn=0/1A96B38
+2026-12-06 13:13:44.549 PST [8468] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit
+2026-12-06 13:13:44.552 PST [8468] LOG:  listening on Unix socket "/home/uther/Projects/forTWINKs/.pgsocket/.s.PGSQL.5432"
+2026-12-06 13:13:44.563 PST [8471] LOG:  database system was interrupted; last known up at 2026-12-06 12:31:39 PST
+2026-12-06 13:13:45.132 PST [8471] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-06 13:13:45.137 PST [8471] LOG:  redo starts at 0/1A96B38
+2026-12-06 13:13:45.137 PST [8471] LOG:  invalid record length at 0/1A96C20: expected at least 24, got 0
+2026-12-06 13:13:45.137 PST [8471] LOG:  redo done at 0/1A96BE8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-06 13:13:45.143 PST [8469] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-06 13:13:45.158 PST [8469] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.002 s, total=0.017 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1A96C20, redo lsn=0/1A96C20
+2026-12-06 13:13:45.164 PST [8468] LOG:  database system is ready to accept connections
+2026-12-06 13:13:45.227 PST [8478] ERROR:  database "app" already exists
+2026-12-06 13:13:45.227 PST [8478] STATEMENT:  CREATE DATABASE app;
