@@ -1,6 +1,21 @@
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from models import User
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'name', 'student_number', 'role']
+
+class LoginSerializer(TokenObtainPairSerializer):
+    def validate(self, attributes):
+        # authenticates user credentials and generates access and refresh tokens
+        data = super().validate(attributes)
+
+        # then we put the user data onto the table
+        data['user'] = UserSerializer(self.user).data
+        return data
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])

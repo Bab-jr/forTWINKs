@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+# User data
 class User(AbstractUser):
     class Role(models.IntegerChoices):
         ADMIN = 1, 'Admin'
@@ -15,6 +16,7 @@ class User(AbstractUser):
     USERNAME_FIELD = "student_number"
     REQUIRED_FIELDS = ["username", "name", "email"]
 
+# Data of classes; links attendees and the tutor of the class
 class Class(models.Model):
     # id (automated)
     subject = models.CharField(max_length=255)
@@ -23,6 +25,7 @@ class Class(models.Model):
     attendees = models.ManyToManyField(User, blank=True, related_name='enrolled_classes')
     tutor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='tutored_classes')
 
+# Base class for a pool of ongoing requests
 class Request(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
@@ -49,6 +52,7 @@ class ClassJoinRequest(Request):
     # the class they want to enroll in
     requested_class = models.ForeignKey(Class, on_delete=models.CASCADE)
 
+# Requests if the user be that class' tutor
 class TutorRequest(Request):
     requested_class = models.ForeignKey(Class, on_delete=models.CASCADE)
     # will be filled on the form
