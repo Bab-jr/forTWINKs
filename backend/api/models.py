@@ -6,8 +6,7 @@ from django.db import models
 class User(AbstractUser):
     class Role(models.IntegerChoices):
         ADMIN = 1, 'Admin'
-        TUTOR = 2, 'Tutor'
-        STUDENT = 3, 'Student'
+        STUDENT = 2, 'Student'
     # id (automated)
     name = models.CharField(max_length=255)
     student_number = models.IntegerField()
