@@ -1,17 +1,35 @@
-## Python / Django
+# Created by venv; see https://docs.python.org/3/library/venv.html
+
+# Python virtual environments
+**/.venv/
+**/venv/
+**/env/
+/.Python
+/Include/
+/Lib/
+/Scripts/
+/pyvenv.cfg
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-db.sqlite3
+
+# Local environment and database files
 .env
+.env.*
+!.env.example
+/.pgdata/
+/.pgsocket/
+*.sqlite3
 
-# Node / Vite
-node_modules/
-dist/
-.env.local
+# Frontend dependencies and build output
+**/node_modules/
+**/dist/
 
-# Editor / OS
-.vscode/
-.idea/
-.DS_Store Created by venv; see https://docs.python.org/3/library/venv.html
+# Local tooling and generated files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+*.log
+.DS_Store
+Thumbs.db
