@@ -21,6 +21,7 @@
         django-cors-headers
         python-dotenv
         gunicorn
+        djangorestframework-simplejwt
 
       ]);
 
