@@ -22,6 +22,7 @@
         python-dotenv
         gunicorn
         djangorestframework-simplejwt
+        djangorestframework-stubs
 
       ]);
 
