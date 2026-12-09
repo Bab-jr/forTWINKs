@@ -7,7 +7,7 @@ from .models import Class, User, TutorRequest
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'name', 'student_number', 'role', 'is_superuser']
+        fields = ['id', 'name', 'student_number', 'email', 'role', 'is_superuser']
 
 class UserManagementSerializer(serializers.ModelSerializer):
     is_current_user = serializers.SerializerMethodField()
@@ -67,7 +67,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['name', 'student_number', 'password', 'password_confirm']
+        fields = ['name', 'student_number', 'email', 'password', 'password_confirm']
 
     def validate(self, attributes):
         if attributes['password'] != attributes['password_confirm']:
@@ -78,6 +78,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         validated_data.pop('password_confirm')
         return User.objects.create_user(
             username=validated_data['student_number'],
+            email=validated_data['email'],
             password=validated_data['password'],
             name=validated_data['name'],
             student_number=validated_data['student_number'],

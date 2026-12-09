@@ -10,6 +10,7 @@ class User(AbstractUser):
     name = models.CharField(max_length=255)
     student_number = models.CharField( max_length=9, unique=True,)
     role = models.IntegerField(choices=Role, default=Role.STUDENT)
+    email = models.EmailField(unique=True)
     # Use user.enrolled_classes.all() for a student's enrolled classes,
     # and use user.tutored_classes.all() for a student's tutored classes.
 
