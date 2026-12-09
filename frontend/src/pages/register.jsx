@@ -6,6 +6,7 @@ import { studentField } from '../authFields.js'
 const fields = [
   studentField,
   { name: 'name', label: 'Name', autoComplete: 'name', type: 'text', placeholder: 'Enter a sample full name' },
+  { name: 'email', label: 'Email', autoComplete: 'email', type: 'email', placeholder: 'Enter your email address' },
   { name: 'password', label: 'Password', autoComplete: 'new-password', type: 'password', placeholder: 'Choose a sample password' },
   { name: 'confirm', label: 'Confirm Password', autoComplete: 'new-password', type: 'password', placeholder: 'Re-enter your sample password' },
 ]
@@ -28,6 +29,7 @@ export default function Register() {
           body: JSON.stringify({
             student_number: String(values.get('student') ?? '').trim(),
             name: String(values.get('name') ?? '').trim(),
+            email: String(values.get('email') ?? '').trim(),
             password: String(values.get('password') ?? ''),
             password_confirm: String(values.get('confirm') ?? ''),
           }),
