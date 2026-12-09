@@ -90,7 +90,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
                   </div>
                 ))}
                 {error && <p id="auth-error" role="alert" className="text-sm font-semibold text-[#a51e32]">{error.message}</p>}
-                <button type="submit" disabled={loading} className="action w-full cursor-pointer bg-electric text-white hover:bg-[#163dc9] disabled:cursor-wait disabled:opacity-60">
+                <button type="submit" disabled={loading} className="action w-full cursor-pointer py-2 rounded-xl bg-blue-600 text-white hover:bg-[#163dc9] disabled:cursor-wait disabled:opacity-60">
                   {loading ? 'Please wait...' : submitLabel} {!loading && <span aria-hidden="true">→</span>}
                 </button>
                 <div role="status">
