@@ -14,7 +14,7 @@ ForTWINKs was made as a proposed project to the UPV TLRC due to their current pr
 
 The existing Nix development stuff is still there. It can continue using `pg-start` and `pg-stop` instead of Docker Compose.
 
-### Start the backend
+### Start the database
 
 From the repository root, copy `.env.example` to `.env` (if .env doesn't exist, make a new one in the project root). The example values work out of the box and are for local development only. You can customise the database settings if you want in the .env file.
 
@@ -24,26 +24,53 @@ Start PostgreSQL:
 docker compose up -d --wait db
 ```
 
-Then:
+### Start the Backend
+
+1. Activate `venv` and install the required packages to run Django, TWINK's backend framework.
 
 On Windows PowerShell:
 
 ```powershell
-py -3.12 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r backend\requirements.txt
 python backend\manage.py migrate
+```
+
+On macOS or Linux:
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r backend/requirements.txt
+python3 backend/manage.py migrate
+```
+
+2. Create an admin / superuser account.
+
+On Windows PowerShell:
+```powershell
+python backend\manage.py createsuperuser
+```
+
+On macOS or Linux:
+```sh
+python3 backend/manage.py createsuperuser
+```
+
+This will prompt you to enter the user's admin's staff number, username, name, email address, and password. 
+
+3. Run the Django server.
+
+On Windows PowerShell:
+
+```powershell
 python backend\manage.py runserver
 ```
 
 On macOS or Linux:
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r backend/requirements.txt
-python backend/manage.py migrate
-python backend/manage.py runserver
+python3 backend/manage.py runserver
 ```
 
 ### Start the frontend
