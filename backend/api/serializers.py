@@ -2,7 +2,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from .models import Class, User
+from .models import Class, User, TutorRequest
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -83,3 +83,28 @@ class RegisterSerializer(serializers.ModelSerializer):
             student_number=validated_data['student_number'],
             role=User.Role.STUDENT
         )
+
+
+# fields: user_id, class_id, qualifications, time sent (automatic), status (automatic) 
+class TutorApplicationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TutorRequest
+        fields = ['id', 'user', 'time', 'status', 'requested_class', 'qualifications']
+        read_only_fields = ["user", "time", "status"]
+
+    def validate(self, attributes):
+        # automatically reject if:
+        # 1.) there is already a tutor in the class
+        # 2.) the user is an attendee in that class
+        # 3.) the user already requested as tutor in that class
+
+        requested_class = attributes['class']
+
+        if requested_class.attendees.filter(id=attributes['user'].id).exists():
+            raise serializers.ValidationError('Attempt to apply as tutor as an attendee!')
+        elif requested_class.tutor is not None:
+            raise serializers.ValidationError('Attempt to apply as a tutor in a class with one!')
+        elif TutorRequest.objects.filter(user=attributes['user']).exists():
+            raise serializers.ValidationError('Attempt to apply as a tutor more than once!')
+
+        return attributes

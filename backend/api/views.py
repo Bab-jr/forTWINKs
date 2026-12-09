@@ -6,7 +6,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.db.models import Count, Exists, OuterRef
 from django.shortcuts import get_object_or_404
-from .models import Class, User
+from .models import Class, User, TutorRequest
 from .serializers import (
     ClassManagementSerializer,
     LoginSerializer,
@@ -14,6 +14,7 @@ from .serializers import (
     StudentClassSerializer,
     UserManagementSerializer,
     UserSerializer,
+    TutorApplicationSerializer
 )
 
 # Create your views here.
@@ -134,3 +135,18 @@ class ClassAttendanceView(views.APIView):
             'is_attending': True,
             'attendee_count': class_instance.attendees.count(),
         })
+
+class TutorApplicationListCreateView(generics.ListCreateAPIView):
+    serializer_class = TutorApplicationSerializer
+    permission_classes = [IsAuthenticated, IsStudent]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == User.Role.ADMIN:
+            return TutorRequest.objects.all()
+        return TutorRequest.objects.filter(user=user)
+
+    def perform_create(self, serializer):
+        # override user so that its actually the user being requested
+        # not a spoofed value
+        serializer.save(user=self.request.user)
