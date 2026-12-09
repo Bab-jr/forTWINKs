@@ -1,12 +1,37 @@
 from rest_framework import generics, status, views
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .models import User
-from .serializers import RegisterSerializer, UserSerializer, LoginSerializer
+from django.db.models import Count, Exists, OuterRef
+from django.shortcuts import get_object_or_404
+from .models import Class, User
+from .serializers import (
+    ClassManagementSerializer,
+    LoginSerializer,
+    RegisterSerializer,
+    StudentClassSerializer,
+    UserManagementSerializer,
+    UserSerializer,
+)
 
 # Create your views here.
+
+class IsSuperuser(BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated and request.user.is_superuser)
+
+
+class IsStudent(BasePermission):
+    def has_permission(self, request, view):
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and not request.user.is_superuser
+            and request.user.role == User.Role.STUDENT
+        )
+
 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
@@ -38,3 +63,74 @@ class CurrentUserView(views.APIView):
     def get(self, request):
         serializer = UserSerializer(request.user)
         return Response(serializer.data)
+
+
+class UserManagementListView(generics.ListAPIView):
+    permission_classes = [IsAuthenticated, IsSuperuser]
+    serializer_class = UserManagementSerializer
+    queryset = User.objects.order_by('student_number')
+
+
+class UserManagementDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated, IsSuperuser]
+    serializer_class = UserManagementSerializer
+    queryset = User.objects.all()
+    http_method_names = ['get', 'patch', 'delete', 'head', 'options']
+
+    def perform_destroy(self, instance):
+        if instance.pk == self.request.user.pk:
+            raise ValidationError('You cannot delete your own admin account.')
+        instance.delete()
+
+
+class ClassManagementListCreateView(generics.ListCreateAPIView):
+    permission_classes = [IsAuthenticated, IsSuperuser]
+    serializer_class = ClassManagementSerializer
+
+    def get_queryset(self):
+        return (
+            Class.objects.select_related('tutor')
+            .annotate(attendee_count=Count('attendees'))
+            .order_by('time')
+        )
+
+
+class ClassManagementDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated, IsSuperuser]
+    serializer_class = ClassManagementSerializer
+    http_method_names = ['get', 'patch', 'delete', 'head', 'options']
+
+    def get_queryset(self):
+        return Class.objects.select_related('tutor').annotate(attendee_count=Count('attendees'))
+
+
+class StudentClassListView(generics.ListAPIView):
+    permission_classes = [IsAuthenticated, IsStudent]
+    serializer_class = StudentClassSerializer
+
+    def get_queryset(self):
+        through_model = Class.attendees.through
+        attendee_relation = through_model.objects.filter(
+            class_id=OuterRef('pk'),
+            user_id=self.request.user.pk,
+        )
+        return (
+            Class.objects.select_related('tutor')
+            .annotate(
+                attendee_count=Count('attendees', distinct=True),
+                is_attending=Exists(attendee_relation),
+            )
+            .order_by('time')
+        )
+
+
+class ClassAttendanceView(views.APIView):
+    permission_classes = [IsAuthenticated, IsStudent]
+
+    def post(self, request, pk):
+        class_instance = get_object_or_404(Class, pk=pk)
+        class_instance.attendees.add(request.user)
+        return Response({
+            'is_attending': True,
+            'attendee_count': class_instance.attendees.count(),
+        })

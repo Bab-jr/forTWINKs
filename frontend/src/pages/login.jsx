@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 export default function Login() {
   const [sID, setSID] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState("student");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -23,18 +24,20 @@ export default function Login() {
       const res = await fetch("/api/auth/login/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ student_number: sID, password }),
+        body: JSON.stringify({ student_number: sID, password, role }),
       });
 
       if (res.status === 401)
-        throw new Error("Invalid student number or password.");
+        throw new Error("Invalid student number, password, or selected role.");
       if (!res.ok) throw new Error("Something went wrong. Try again.");
 
-      const { access, refresh } = await res.json();
+      const { access, refresh, user } = await res.json();
       localStorage.setItem("access", access);
       localStorage.setItem("refresh", refresh);
 
-      navigate("/home", { replace: true });
+      navigate(user.is_superuser ? "/admin-dashboard" : "/student-dashboard", {
+        replace: true,
+      });
     } catch (err) {
       setError(err.message || "Something went wrong. Try again.");
     } finally {
@@ -58,12 +61,29 @@ export default function Login() {
         )}
 
         <div className="space-y-1">
+          <label htmlFor="role" className="text-sm text-gray-700">
+            Log in as
+          </label>
+          <select
+            id="role"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="student">Student</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <div className="space-y-1">
           <label htmlFor="sID" className="text-sm text-gray-700">
             Student Number
           </label>
           <input
             id="sID"
-            type="sID"
+            type="text"
+            autoComplete="username"
+            required
             value={sID}
             onChange={(e) => setSID(e.target.value)}
             className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"

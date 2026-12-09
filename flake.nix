@@ -67,6 +67,8 @@
           export PGDATA="$PWD/.pgdata"
           export PGHOST="$PWD/.pgsocket"
           export PGDATABASE="app"
+          export PGUSER="$(id -un)"
+          export PGPASSWORD=""
           export DATABASE_URL="postgresql:///$PGDATABASE?host=$PGHOST"
 
           echo "Node $(node -v) | $(python --version) | $(postgres --version)"

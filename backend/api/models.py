@@ -18,12 +18,28 @@ class User(AbstractUser):
 
 # Data of classes; links attendees and the tutor of the class
 class Class(models.Model):
+    class Weekday(models.TextChoices):
+        MONDAY = 'Monday', 'Monday'
+        TUESDAY = 'Tuesday', 'Tuesday'
+        WEDNESDAY = 'Wednesday', 'Wednesday'
+        THURSDAY = 'Thursday', 'Thursday'
+        FRIDAY = 'Friday', 'Friday'
+        SATURDAY = 'Saturday', 'Saturday'
+        SUNDAY = 'Sunday', 'Sunday'
+
     # id (automated)
     subject = models.CharField(max_length=255)
-    time = models.DateTimeField()
+    day = models.JSONField(default=list)
+    time = models.TimeField()
     venue = models.CharField(max_length=255)
     attendees = models.ManyToManyField(User, blank=True, related_name='enrolled_classes')
-    tutor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='tutored_classes')
+    tutor = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='tutored_classes',
+    )
 
 # Base class for a pool of ongoing requests
 class Request(models.Model):
