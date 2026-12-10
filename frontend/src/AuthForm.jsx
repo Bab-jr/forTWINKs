@@ -150,7 +150,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
       </form>
 
       {alternate && (
-        <div className="animate-page-in motion-reduce:animate-none flex items-center gap-3 lg:absolute lg:right-10 lg:top-10">
+        <div className="animate-page-in motion-reduce:animate-none flex items-center gap-3 top-10">
           <span className="text-xs font-semibold text-subtext-0 sm:text-sm">
             {alternate.prompt}
           </span>
