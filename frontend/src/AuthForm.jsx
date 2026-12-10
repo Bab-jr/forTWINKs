@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 export default function AuthForm({ pageTitle, heading, fields, submitLabel, successMessage, alternate, onSubmit, validate }) {
   const [error, setError] = useState(null)
@@ -17,14 +18,13 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
       setShake(0)
       return
     }
-    if (hadError.current) setShake((n) => n + 1) // already visible, so shake
+    if (hadError.current) setShake((n) => n + 1)
     hadError.current = true
 
     const timer = setTimeout(() => setError(null), 5000)
     return () => clearTimeout(timer)
   }, [error])
 
-  // current choice for each select field, defaulting to its first option
   const [choices, setChoices] = useState(() =>
     Object.fromEntries(selectFields.map((f) => [f.name, f.options?.[0]?.value]))
   )
@@ -64,11 +64,11 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
   }
 
   return (
-    <main className="min-h-dvh bg-base flex items-center justify-center p-4 sm:p-6">
+    <main className="relative flex min-h-dvh flex-col items-center justify-center gap-6 bg-crust p-3 sm:p-6 lg:gap-0">
       <title>{pageTitle}</title>
 
       <form
-        className="w-full max-w-xl space-y-6 rounded-2xl p-2 sm:space-y-8 sm:p-10"
+        className="animate-page-in motion-reduce:animate-none w-full max-w-xl space-y-10 rounded-3xl bg-base p-5 ring-3 ring-surface-0 sm:space-y-15 sm:p-12"
         aria-describedby="auth-notice"
         onSubmit={handleSubmit}
         onChange={() => {
@@ -76,15 +76,14 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
           setComplete(false)
         }}
       >
-        {/* heading on the left, role switch button on the right */}
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-          <h1 className="text-3xl font-bold text-text sm:text-4xl">{pageTitle}</h1>
+          <h1 className="text-2xl font-bold text-text sm:text-4xl">{pageTitle}</h1>
 
           {selectFields.map(({ name, label, options }) => {
             const current = options?.find((o) => o.value === choices[name]) ?? options?.[0]
 
             return (
-              <div key={name}>
+              <div key={name} className="ml-auto">
                 <input type="hidden" name={name} value={choices[name] ?? ''} />
 
                 <button
@@ -97,7 +96,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
                     setError(null)
                     setComplete(false)
                   }}
-                  className="w-28 cursor-pointer rounded-2xl bg-mantle py-2.5 font-bold tracking-wide text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-mantle),black_25%)] transition hover:brightness-90 active:translate-y-1 active:shadow-none sm:w-32 sm:py-3"
+                  className="w-28 cursor-pointer rounded-2xl bg-surface-0 py-2.5 font-bold tracking-wide text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none sm:w-32 sm:py-3"
                 >
                   {current?.label}
                 </button>
@@ -106,7 +105,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
           })}
         </div>
 
-        <div className="space-y-4 sm:space-y-5">
+        <div className="flex flex-col gap-6 sm:gap-8">
           {inputFields.map(({ name, label, autoComplete, type }) => {
             const hasError = error?.name === name
             return (
@@ -122,9 +121,9 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
                 aria-invalid={hasError || undefined}
                 aria-describedby={hasError ? 'auth-error' : undefined}
                 className={
-                  'w-full rounded-xl bg-mantle px-4 py-3 text-lg font-semibold text-text ring-2 ' +
+                  'w-full rounded-xl bg-base px-4 py-3 text-lg font-semibold text-text ring-3 ' +
                   'placeholder:text-overlay-0 focus:outline-none focus:ring-lavender sm:text-xl ' +
-                  (hasError ? 'ring-red' : 'ring-surface-0')
+                  (hasError ? 'ring-red' : 'ring-surface-1')
                 }
               />
             )
@@ -139,14 +138,30 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
           {loading ? 'Please wait...' : submitLabel}
         </button>
 
-        <div role="status">
-          {complete && (
-            <p className="rounded-lg border border-surface-0 bg-mantle px-4 py-3 font-semibold text-text">
-              {successMessage}
-            </p>
-          )}
-        </div>
+        {complete && (
+          <p
+            role="status"
+            className="rounded-lg border border-surface-0 bg-mantle px-4 py-3 font-semibold text-text"
+          >
+            {successMessage}
+          </p>
+        )}
       </form>
+
+      {alternate && (
+        <div className="animate-page-in motion-reduce:animate-none flex items-center gap-3 lg:absolute lg:right-10 lg:top-10">
+          <span className="text-sm font-semibold text-subtext-0">
+            {alternate.prompt}
+          </span>
+          <Link
+            to={alternate.href}
+            className="rounded-2xl bg-surface-0 px-5 py-2.5 font-bold tracking-wide text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none"
+          >
+            {alternate.label}
+          </Link>
+        </div>
+      )}
+
 
       {error && (
         <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] sm:bottom-40">
@@ -155,7 +170,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
               key={shake}
               role="alert"
               className={
-                'flex items-center gap-3 rounded-xl px-4 py-3 text-base font-semibold text-red ring-2 ring-red sm:text-lg ' +
+                'flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red ring-3 ring-red sm:text-lg ' +
                 'bg-[color-mix(in_srgb,var(--color-red)_15%,var(--color-mantle))] ' +
                 (shake > 0 ? 'animate-shake motion-reduce:animate-none' : '')
               }
