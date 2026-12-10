@@ -66,7 +66,7 @@
   --color-peach:     #fe640b;
   --color-yellow:    #df8e1d;
   --color-green:     #40a02b;
-  --color-teal:      #179299;
+  --color-teal:      #79299;
   --color-sky:       #04a5e5;
   --color-sapphire:  #209fb5;
   --color-blue:      #1e66f5;
@@ -112,6 +112,37 @@
   --color-base:      #1e1e2e;
   --color-mantle:    #181825;
   --color-crust:     #11111b;
+}
+
+.app-background {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden; /* Clips the rotated overflow without affecting page scroll */
+}
+
+.app-background::before {
+  content: "";
+  position: absolute;
+  inset: -25%; /* Gives extra room around edges so rotating doesn't clip corners */
+  
+  background-image: url('/favicon.svg');
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 120%;
+  
+  /* Rotate and turn gray */
+  transform: rotate(-15deg);
+  filter: grayscale(100%) opacity(0.15);
+  
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Ensures your foreground elements stay above the rotated background */
+.app-background > * {
+  position: relative;
+  z-index: 1;
 }
 
 @layer base {

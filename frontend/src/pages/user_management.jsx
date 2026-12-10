@@ -2,14 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch as fetch } from "../api.js";
 
-const btnBase =
-  "cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
+const btnBase = "cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
 const btnNeutral = `${btnBase} text-subtext-1 hover:bg-surface-0 hover:text-text`;
 const btnGreen = `${btnBase} bg-green/20 text-green hover:bg-green hover:text-crust`;
 const btnRed = `${btnBase} text-red hover:bg-red hover:text-crust`;
-// text-base on phones stops iOS from zooming into the field on focus
-const inputClass =
-  "w-full rounded-lg bg-mantle px-3 py-2 text-base font-semibold text-text ring-2 ring-surface-1 placeholder:text-overlay-0 focus:outline-none focus:ring-lavender xl:text-sm";
+
+const inputClass = "w-full rounded-lg bg-mantle px-3 py-2 text-base font-semibold text-text ring-2 ring-surface-1 placeholder:text-overlay-0 focus:outline-none focus:ring-lavender xl:text-sm";
 
 const FIELDS = [
   { key: "name", label: "Name" },

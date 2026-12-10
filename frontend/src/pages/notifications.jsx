@@ -170,9 +170,7 @@ function Notifications({ onAcceptCourseRequest }) {
     <div className="space-y-12">
     <section id="tutor_applications">
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Administration</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Tutor Applications</h1>
-        <p className="mt-2 text-sm text-slate-600">Review applicants and their qualifications PDF.</p>
       </header>
 
       {error && <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -254,9 +252,7 @@ function Notifications({ onAcceptCourseRequest }) {
     </section>
     <section id="course_requests">
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Administration</p>
         <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Course Requests</h2>
-        <p className="mt-2 text-sm text-slate-600">Review requests for new classes from students.</p>
       </header>
 
       {loading ? (
