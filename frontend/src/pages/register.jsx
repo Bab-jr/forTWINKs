@@ -1,7 +1,7 @@
 // @ts-check
 import { useNavigate } from 'react-router-dom'
 import { apiFetch as fetch } from '../api.js'
-import AuthForm from '../AuthForm'
+import AuthForm from '../AuthForm.jsx'
 import { studentField } from '../authFields.js'
 
 const fields = [
@@ -26,7 +26,7 @@ export default function Register() {
       successMessage="Registration successful. Redirecting to your dashboard..."
       alternate={{ prompt: 'Already have an account?', href: '/login', label: 'Log in' }}
 
-      onSubmit={async (values) => {
+      onSubmit={async (/** @type {FormData} */ values) => {
 
         const response = await fetch('/api/auth/register/', {
           method: 'POST',
@@ -56,7 +56,7 @@ export default function Register() {
 
       }}
 
-      validate={(values) => {
+      validate={(/** @type {FormData} */ values) => {
 
         if (!String(values.get('name') ?? '').trim()) {
           return { name: 'name', message: 'Enter your name.' }

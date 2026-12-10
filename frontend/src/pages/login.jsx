@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import AuthForm from '../AuthForm'
+import AuthForm from '../AuthForm.jsx'
 import { studentField } from '../authFields.js'
 import { apiFetch as fetch } from "../api.js";
 
@@ -32,9 +31,9 @@ export default function Login() {
 
   return (
     <AuthForm
-      pageTitle="Login"
-      heading="Login"
-      submitLabel="Login"
+      pageTitle="Log in"
+      heading="Log in"
+      submitLabel="Log in"
 
       fields={fields}
 
@@ -68,12 +67,11 @@ export default function Login() {
           }
 
           const { access, refresh, user } = data
+
           localStorage.setItem("access", access);
           localStorage.setItem("refresh", refresh);
 
-          navigate(user.is_superuser ? "/admin-dashboard" : "/student-dashboard", {
-            replace: true,
-          });
+          navigate(user.is_superuser ? "/admin-dashboard" : "/student-dashboard", { replace: true, });
         }}
     />
   )
