@@ -64,11 +64,11 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
   }
 
   return (
-    <main className="relative flex min-h-dvh flex-col items-center justify-center gap-6 bg-crust p-3 sm:p-6 lg:gap-0">
+    <main className="relative flex min-h-dvh flex-col items-center justify-center gap-5 bg-crust p-3 sm:p-6 lg:gap-0">
       <title>{pageTitle}</title>
 
       <form
-        className="animate-page-in motion-reduce:animate-none w-full max-w-xl space-y-10 rounded-3xl bg-base p-5 ring-3 ring-surface-0 sm:space-y-15 sm:p-12"
+        className="animate-page-in motion-reduce:animate-none w-full max-w-md space-y-8 rounded-3xl bg-base p-4 ring-2 ring-surface-0 sm:space-y-12 sm:p-10"
         aria-describedby="auth-notice"
         onSubmit={handleSubmit}
         onChange={() => {
@@ -76,8 +76,8 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
           setComplete(false)
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-          <h1 className="text-2xl font-bold text-text sm:text-4xl">{pageTitle}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-bold text-text sm:text-3xl">{pageTitle}</h1>
 
           {selectFields.map(({ name, label, options }) => {
             const current = options?.find((o) => o.value === choices[name]) ?? options?.[0]
@@ -96,7 +96,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
                     setError(null)
                     setComplete(false)
                   }}
-                  className="w-28 cursor-pointer rounded-2xl bg-surface-0 py-2.5 font-bold tracking-wide text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none sm:w-32 sm:py-3"
+                  className="w-24 cursor-pointer rounded-xl bg-surface-0 py-2 text-sm font-bold tracking-wide text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none sm:w-28 sm:py-2.5"
                 >
                   {current?.label}
                 </button>
@@ -105,7 +105,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
           })}
         </div>
 
-        <div className="flex flex-col gap-6 sm:gap-8">
+        <div className="flex flex-col gap-5 sm:gap-6">
           {inputFields.map(({ name, label, autoComplete, type }) => {
             const hasError = error?.name === name
             return (
@@ -121,8 +121,8 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
                 aria-invalid={hasError || undefined}
                 aria-describedby={hasError ? 'auth-error' : undefined}
                 className={
-                  'w-full rounded-xl bg-base px-4 py-3 text-lg font-semibold text-text ring-3 ' +
-                  'placeholder:text-overlay-0 focus:outline-none focus:ring-lavender sm:text-xl ' +
+                  'w-full rounded-xl bg-base px-4 py-2.5 text-base font-semibold text-text ring-2 ' +
+                  'placeholder:text-overlay-0 focus:outline-none focus:ring-lavender sm:text-lg ' +
                   (hasError ? 'ring-red' : 'ring-surface-1')
                 }
               />
@@ -133,7 +133,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
         <button
           type="submit"
           disabled={loading}
-          className="w-full cursor-pointer rounded-2xl bg-green py-3 text-lg font-bold tracking-wide text-crust shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-50 sm:text-xl"
+          className="w-full cursor-pointer rounded-xl bg-green py-2.5 text-base font-bold tracking-wide text-crust shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-50 sm:text-lg"
         >
           {loading ? 'Please wait...' : submitLabel}
         </button>
@@ -141,7 +141,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
         {complete && (
           <p
             role="status"
-            className="rounded-lg border border-surface-0 bg-mantle px-4 py-3 font-semibold text-text"
+            className="rounded-lg border border-surface-0 bg-mantle px-4 py-3 text-sm font-semibold text-text"
           >
             {successMessage}
           </p>
@@ -150,27 +150,26 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
 
       {alternate && (
         <div className="animate-page-in motion-reduce:animate-none flex items-center gap-3 lg:absolute lg:right-10 lg:top-10">
-          <span className="text-sm font-semibold text-subtext-0">
+          <span className="text-xs font-semibold text-subtext-0 sm:text-sm">
             {alternate.prompt}
           </span>
           <Link
             to={alternate.href}
-            className="rounded-2xl bg-surface-0 px-5 py-2.5 font-bold tracking-wide text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none"
+            className="rounded-xl bg-surface-0 px-4 py-2 text-sm font-bold tracking-wide text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none"
           >
             {alternate.label}
           </Link>
         </div>
       )}
 
-
       {error && (
         <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] sm:bottom-40">
-          <div className="pointer-events-auto w-full max-w-lg animate-toast-in motion-reduce:animate-none">
+          <div className="pointer-events-auto w-full max-w-md animate-toast-in motion-reduce:animate-none">
             <div
               key={shake}
               role="alert"
               className={
-                'flex items-center gap-3 rounded-xl px-4 py-3 font-semibold text-red ring-3 ring-red sm:text-lg ' +
+                'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-red ring-2 ring-red' +
                 'bg-[color-mix(in_srgb,var(--color-red)_15%,var(--color-mantle))] ' +
                 (shake > 0 ? 'animate-shake motion-reduce:animate-none' : '')
               }
@@ -180,7 +179,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
                 type="button"
                 onClick={() => setError(null)}
                 aria-label="Dismiss"
-                className="cursor-pointer text-2xl leading-none opacity-70 hover:opacity-100"
+                className="cursor-pointer text-xl leading-none opacity-70 hover:opacity-100"
               >
                 ×
               </button>
