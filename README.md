@@ -107,7 +107,7 @@ Use a stable Cloudflare Tunnel hostname rather than a temporary Quick Tunnel URL
 
 ### Deploy the frontend to Vercel
 
-Create a Vercel project for this repository with `frontend` as its root directory, `npm run build` as the build command, and `dist` as the output directory. Set this environment variable in the Vercel project and redeploy whenever it changes:
+Create a Vercel project for this repository with `frontend` as its root directory, `npm run build` as the build command, and `dist` as the output directory. The Vercel config in `frontend/vercel.json` rewrites frontend routes such as `/login` to the app entry point, so direct visits and page reloads work. Set this environment variable in the Vercel project and redeploy whenever it changes:
 
 ```env
 VITE_API_BASE_URL=https://api.example.com
