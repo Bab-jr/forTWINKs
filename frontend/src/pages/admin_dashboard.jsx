@@ -62,12 +62,12 @@ function Admin_Dashboard() {
     if (error) {
       return (
         <main className="space-y-4 p-8">
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="text-red">
             {error}
           </p>
           <button
             type="button"
-            className="rounded bg-green-600 px-4 py-2 font-medium text-white hover:bg-green-700"
+            className="rounded bg-green px-4 py-2 font-medium text-base hover:bg-green"
             onClick={() => navigate("/login", { replace: true })}
           >
             Return to login
@@ -75,26 +75,29 @@ function Admin_Dashboard() {
         </main>
       );
     }
-    return <p className="p-8 text-gray-700">Verifying admin access...</p>;
+
+    return <p className="p-8 text-teal">Verifying admin access...</p>;
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      <aside className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-5">
+    <div className="flex min-h-screen bg-mantle text-tex">
+      <aside className="flex w-64 shrink-0 flex-col border-r border-surface-0 bg-base p-5">
+
         <div>
-          <p className="text-lg font-bold text-slate-900">forTWINKs</p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-lg font-bold text-text">forTWINKs</p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-text">
             Admin stuff
           </p>
         </div>
+
         <nav className="mt-10 space-y-2" aria-label="Admin navigation">
           <button
             type="button"
             aria-current={activeTab === "notifications" ? "page" : undefined}
             className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
               activeTab === "notifications"
-                ? "bg-blue-50 text-blue-800"
-                : "text-slate-700 hover:bg-slate-50"
+                ? "bg-crust text-sapphire"
+                : "text-lavender hover:bg-mantle"
             }`}
             onClick={() => setActiveTab("notifications")}
           >
@@ -105,8 +108,8 @@ function Admin_Dashboard() {
             aria-current={activeTab === "users" ? "page" : undefined}
             className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
               activeTab === "users"
-                ? "bg-blue-50 text-blue-800"
-                : "text-slate-700 hover:bg-slate-50"
+                ? "bg-crust text-sapphire"
+                : "text-lavender hover:bg-mantle"
             }`}
             onClick={() => setActiveTab("users")}
           >
@@ -117,8 +120,8 @@ function Admin_Dashboard() {
             aria-current={activeTab === "classes" ? "page" : undefined}
             className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
               activeTab === "classes"
-                ? "bg-blue-50 text-blue-800"
-                : "text-slate-700 hover:bg-slate-50"
+                ? "bg-crust text-sapphire"
+                : "text-lavender hover:bg-mantle"
             }`}
             onClick={() => setActiveTab("classes")}
           >
@@ -129,8 +132,8 @@ function Admin_Dashboard() {
             aria-current={activeTab === "audits" ? "page" : undefined}
             className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
               activeTab === "audits"
-                ? "bg-blue-50 text-blue-800"
-                : "text-slate-700 hover:bg-slate-50"
+                ? "bg-crust text-sapphire"
+                : "text-lavender hover:bg-mantle"
             }`}
             onClick={() => setActiveTab("audits")}
           >
@@ -139,7 +142,7 @@ function Admin_Dashboard() {
         </nav>
         <button
           type="button"
-          className="mt-auto rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          className="mt-auto w-full cursor-pointer rounded-xl bg-green py-2.5 text-base font-bold tracking-wide text-crust shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-50 sm:text-lg"
           onClick={() => {
             localStorage.removeItem("access");
             localStorage.removeItem("refresh");
