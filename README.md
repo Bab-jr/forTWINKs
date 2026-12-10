@@ -83,6 +83,44 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`). Vite forwards `/api` requests to Django on port 8000.
+Open the local URL printed by Vite (normally `http://localhost:5173`). By default, Vite forwards `/api` requests to Django on `127.0.0.1:8000`.
 
 Stop PostgreSQL with `docker compose down`; the named Docker volume keeps database records when the container stops. To permanently delete the local database and its records, use `docker compose down -v`.
+
+### Switch between local and Cloudflare Tunnel API
+
+The frontend uses `VITE_API_BASE_URL` to select the Django API host. It is empty by default, which keeps local development on the Vite proxy and Django at `127.0.0.1:8000`.
+
+For local development, copy `frontend/.env.example` to `frontend/.env.local` and leave the value empty:
+
+```env
+VITE_API_BASE_URL=
+```
+
+For tunnel development, set it to the tunnel's HTTPS hostname and restart Vite:
+
+```env
+VITE_API_BASE_URL=https://api.example.com
+```
+
+Use a stable Cloudflare Tunnel hostname rather than a temporary Quick Tunnel URL. Configure the tunnel to forward that hostname to `http://127.0.0.1:8000`. Keep PostgreSQL on the backend device and do not expose or tunnel its port.
+
+### Deploy the frontend to Vercel
+
+Create a Vercel project for this repository with `frontend` as its root directory, `npm run build` as the build command, and `dist` as the output directory. Set this environment variable in the Vercel project and redeploy whenever it changes:
+
+```env
+VITE_API_BASE_URL=https://api.example.com
+```
+
+The Vercel-built frontend calls Django directly at that URL. In the backend device's root `.env`, configure the public API hostname and the exact Vercel frontend origin:
+
+```env
+DJANGO_DEBUG=False
+DJANGO_SECRET_KEY=<a-long-random-private-value>
+DJANGO_ALLOWED_HOSTS=api.example.com,localhost,127.0.0.1
+CORS_ALLOWED_ORIGINS=https://your-project.vercel.app
+CSRF_TRUSTED_ORIGINS=https://your-project.vercel.app
+```
+
+Keep the PostgreSQL settings pointed at the local database (`PGHOST=127.0.0.1`). Add any Vercel preview origins that need API access to both origin lists. The database remains local; only the Django HTTP API is reachable through the tunnel.

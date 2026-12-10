@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AuthForm from '../AuthForm'
 import { studentField } from '../authFields.js'
+import { apiFetch as fetch } from "../api.js";
 
 const fields = [
   {

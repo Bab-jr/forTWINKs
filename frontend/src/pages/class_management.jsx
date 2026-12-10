@@ -1,13 +1,20 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiFetch as fetch } from "../api.js";
 
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const emptyForm = { subject: "", day: [], time: "", venue: "" };
+const emptyForm = { subject: "", day: [], time: "", venue: "", max_attendees: "30" };
 
-function Class_Management() {
+function Class_Management({
+  courseRequest,
+  onCourseRequestCancelled,
+  onCourseRequestCreated,
+}) {
   const [classes, setClasses] = useState([]);
-  const [form, setForm] = useState(emptyForm);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [form, setForm] = useState(() => (
+    courseRequest ? { ...emptyForm, subject: courseRequest.subject } : emptyForm
+  ));
+  const [isModalOpen, setIsModalOpen] = useState(Boolean(courseRequest));
   const [editingClassId, setEditingClassId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -67,9 +74,15 @@ function Class_Management() {
       day: classItem.day,
       time: classItem.time.slice(0, 5),
       venue: classItem.venue,
+      max_attendees: String(classItem.max_attendees),
     });
     setError("");
     setIsModalOpen(true);
+  }
+
+  function closeClassForm() {
+    setIsModalOpen(false);
+    if (courseRequest) onCourseRequestCancelled();
   }
 
   async function saveClass(event) {
@@ -80,23 +93,38 @@ function Class_Management() {
     }
 
     const isEditing = editingClassId !== null;
+    const isAcceptingCourseRequest = Boolean(courseRequest);
     setSaving(true);
     setError("");
 
     try {
       const response = await fetch(
-        isEditing ? `/api/auth/classes/${editingClassId}/` : "/api/auth/classes/",
+        isEditing
+          ? `/api/auth/classes/${editingClassId}/`
+          : isAcceptingCourseRequest
+            ? `/api/auth/admin/course-requests/${courseRequest.id}/decision/`
+            : "/api/auth/classes/",
         {
           method: isEditing ? "PATCH" : "POST",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("access")}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
+          body: JSON.stringify(isAcceptingCourseRequest ? {
+            decision: "accept",
+            class_data: {
+              subject: form.subject.trim(),
+              day: weekdays.filter((day) => form.day.includes(day)),
+              time: form.time,
+              venue: form.venue.trim(),
+              max_attendees: Number(form.max_attendees),
+            },
+          } : {
             subject: form.subject.trim(),
             day: weekdays.filter((day) => form.day.includes(day)),
             time: form.time,
             venue: form.venue.trim(),
+            max_attendees: Number(form.max_attendees),
           }),
         },
       );
@@ -110,21 +138,23 @@ function Class_Management() {
 
       const data = await response.json();
       if (!response.ok) {
-        const detail = data.detail || Object.values(data)
+        const detail = data.detail || Object.values(data.class_data || data)
           .flat()
           .find((message) => typeof message === "string");
         throw new Error(detail || `Could not ${isEditing ? "update" : "create"} this class.`);
       }
 
+      const savedClass = isAcceptingCourseRequest ? data.class : data;
       setClasses((currentClasses) => {
         const updatedClasses = isEditing
-          ? currentClasses.map((classItem) => classItem.id === editingClassId ? data : classItem)
-          : [...currentClasses, data];
+          ? currentClasses.map((classItem) => classItem.id === editingClassId ? savedClass : classItem)
+          : [...currentClasses, savedClass];
         return updatedClasses.sort((first, second) => first.time.localeCompare(second.time));
       });
       setForm(emptyForm);
       setEditingClassId(null);
       setIsModalOpen(false);
+      if (isAcceptingCourseRequest) onCourseRequestCreated();
     } catch (requestError) {
       setError(requestError.message || `Could not ${isEditing ? "update" : "create"} this class.`);
     } finally {
@@ -205,7 +235,7 @@ function Class_Management() {
                   Tutor <span className="font-medium text-slate-900">{classItem.tutor_name || "Not assigned"}</span>
                 </p>
                 <p className="text-slate-600">
-                  Attendees <span className="font-medium text-slate-900">{classItem.attendee_count}</span>
+                  Attendees <span className="font-medium text-slate-900">{classItem.attendee_count}/{classItem.max_attendees}</span>
                 </p>
               </div>
               <div className="mt-4 flex justify-end gap-2">
@@ -243,7 +273,7 @@ function Class_Management() {
         <div
           className="fixed inset-0 z-10 flex items-center justify-center bg-slate-950/50 p-4"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget && !saving) setIsModalOpen(false);
+            if (event.target === event.currentTarget && !saving) closeClassForm();
           }}
         >
           <section
@@ -253,9 +283,15 @@ function Class_Management() {
             className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
           >
             <h2 id="edit-class-heading" className="text-xl font-semibold text-slate-900">
-              {editingClassId === null ? "Add new class" : "Edit class"}
+              {courseRequest
+                ? "Create class from request"
+                : editingClassId === null ? "Add new class" : "Edit class"}
             </h2>
-            <p className="mt-1 text-sm text-slate-600">Set the subject, days, time, and venue.</p>
+            <p className="mt-1 text-sm text-slate-600">
+              {courseRequest
+                ? `Requested by ${courseRequest.applicant_name}: ${courseRequest.reason}`
+                : "Set the subject, days, time, and venue."}
+            </p>
             <form className="mt-5 space-y-4" onSubmit={saveClass}>
               <div>
                 <label htmlFor="class-subject" className="mb-1.5 block text-sm font-medium text-slate-700">Subject</label>
@@ -314,13 +350,26 @@ function Class_Management() {
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
                 />
               </div>
+              <div>
+                <label htmlFor="class-max-attendees" className="mb-1.5 block text-sm font-medium text-slate-700">Maximum attendees</label>
+                <input
+                  id="class-max-attendees"
+                  type="number"
+                  required
+                  min="1"
+                  step="1"
+                  value={form.max_attendees}
+                  onChange={(event) => setForm({ ...form, max_attendees: event.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
               {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
                   disabled={saving}
                   className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={closeClassForm}
                 >
                   Cancel
                 </button>
@@ -329,7 +378,11 @@ function Class_Management() {
                   disabled={saving}
                   className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-wait disabled:opacity-50"
                 >
-                  {saving ? "Saving..." : editingClassId === null ? "Create class" : "Save changes"}
+                  {saving
+                    ? "Saving..."
+                    : courseRequest
+                      ? "Create class and accept request"
+                      : editingClassId === null ? "Create class" : "Save changes"}
                 </button>
               </div>
             </form>
