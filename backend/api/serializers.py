@@ -3,6 +3,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import Class, User, TutorRequest
+from typing import Any
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -52,9 +53,12 @@ class StudentClassSerializer(ClassManagementSerializer):
 class LoginSerializer(TokenObtainPairSerializer):
     role = serializers.ChoiceField(choices=[('student', 'Student'), ('admin', 'Admin')])
 
-    def validate(self, attributes):
-        data = super().validate(attributes)
-        requested_admin = attributes['role'] == 'admin'
+    def validate(self, attrs):
+        data: dict[str, Any] = super().validate(attrs)
+        requested_admin = attrs['role'] == 'admin'
+
+        assert isinstance(self.user, User)
+
         if requested_admin != self.user.is_superuser:
             raise AuthenticationFailed('Invalid credentials or selected role.')
 
@@ -69,10 +73,10 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ['name', 'student_number', 'email', 'password', 'password_confirm']
 
-    def validate(self, attributes):
-        if attributes['password'] != attributes['password_confirm']:
+    def validate(self, attrs):
+        if attrs['password'] != attrs['password_confirm']:
             raise serializers.ValidationError('Passwords do not match.')
-        return attributes
+        return attrs
 
     def create(self, validated_data):
         validated_data.pop('password_confirm')
@@ -93,19 +97,19 @@ class TutorApplicationSerializer(serializers.ModelSerializer):
         fields = ['id', 'user', 'time', 'status', 'requested_class', 'qualifications']
         read_only_fields = ["user", "time", "status"]
 
-    def validate(self, attributes):
+    def validate(self, attrs):
         # automatically reject if:
         # 1.) there is already a tutor in the class
         # 2.) the user is an attendee in that class
         # 3.) the user already requested as tutor in that class
 
-        requested_class = attributes['class']
+        requested_class = attrs['class']
 
-        if requested_class.attendees.filter(id=attributes['user'].id).exists():
+        if requested_class.attendees.filter(id=attrs['user'].id).exists():
             raise serializers.ValidationError('Attempt to apply as tutor as an attendee!')
         elif requested_class.tutor is not None:
             raise serializers.ValidationError('Attempt to apply as a tutor in a class with one!')
-        elif TutorRequest.objects.filter(user=attributes['user']).exists():
+        elif TutorRequest.objects.filter(user=attrs['user']).exists():
             raise serializers.ValidationError('Attempt to apply as a tutor more than once!')
 
-        return attributes
+        return attrs
