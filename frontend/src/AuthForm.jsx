@@ -107,7 +107,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
         </div>
 
         <div className="flex flex-col gap-5 sm:gap-6">
-          {inputFields.map(({ name, label, autoComplete, type }) => {
+          {inputFields.map(({ name, label, autoComplete, type, max_len }) => {
             const hasError = error?.name === name
             return (
               <input
@@ -117,6 +117,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
                 type={type}
                 autoComplete={autoComplete}
                 placeholder={label}
+                maxLength={max_len}
                 required
                 aria-label={label}
                 aria-invalid={hasError || undefined}
