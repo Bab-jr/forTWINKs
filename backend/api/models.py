@@ -13,10 +13,10 @@ class User(AbstractUser):
         ADMIN = 1, 'Admin'
         STUDENT = 2, 'Student'
     # id (automated)
-    name = models.CharField(max_length=255)
+    name = models.CharField(max_length=50)
     student_number = models.CharField( max_length=9, unique=True,)
     role = models.IntegerField(choices=Role, default=Role.STUDENT)
-    email = models.EmailField(unique=True)
+    email = models.EmailField(unique=True, max_length=60)
     tutor_qualifications = models.FileField(
         upload_to=tutor_qualification_upload_to,
         blank=True,
@@ -39,10 +39,10 @@ class Class(models.Model):
         SUNDAY = 'Sunday', 'Sunday'
 
     # id (automated)
-    subject = models.CharField(max_length=255)
+    subject = models.CharField(max_length=30)
     day = models.JSONField(default=list)
     time = models.TimeField()
-    venue = models.CharField(max_length=255)
+    venue = models.CharField(max_length=50)
     max_attendees = models.PositiveIntegerField(default=30, validators=[MinValueValidator(1)])
     attendees = models.ManyToManyField(User, blank=True, related_name='enrolled_classes')
     tutor = models.ForeignKey(
@@ -105,7 +105,7 @@ class TutorRequest(Request):
 
 
 class CourseRequest(Request):
-    subject = models.CharField(max_length=255)
+    subject = models.CharField(max_length=30)
     reason = models.TextField()
 
 
@@ -124,11 +124,11 @@ class AuditLog(models.Model):
         on_delete=models.SET_NULL,
         related_name='audit_logs',
     )
-    actor_name = models.CharField(max_length=255, default='Unauthenticated')
+    actor_name = models.CharField(max_length=50, default='Unauthenticated')
     action = models.CharField(max_length=10, choices=Action.choices)
     model_name = models.CharField(max_length=100)
     object_id = models.CharField(max_length=64)
-    object_label = models.CharField(max_length=255, blank=True)
+    object_label = models.CharField(max_length=50, blank=True)
     details = models.JSONField(default=dict, blank=True)
     timestamp = models.DateTimeField(auto_now_add=True)
 
