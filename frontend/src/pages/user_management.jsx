@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiFetch as fetch } from "../api.js";
 
 function User_Management() {
   const [users, setUsers] = useState([]);
@@ -8,6 +9,7 @@ function User_Management() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingUserId, setDeletingUserId] = useState(null);
+  const [removingClassStatusKey, setRemovingClassStatusKey] = useState(null);
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -142,6 +144,56 @@ function User_Management() {
     }
   }
 
+  async function removeClassStatus(user, classStatus) {
+    const statusLabel = classStatus.status === "tutor" ? "tutor" : "enrolled student";
+    if (!window.confirm(`Remove ${user.name} from ${classStatus.subject} as ${statusLabel}?`)) return;
+
+    const statusKey = `${user.id}:${classStatus.class_id}`;
+    setRemovingClassStatusKey(statusKey);
+    setError("");
+    try {
+      const response = await fetch(
+        `/api/auth/users/${user.id}/class-status/${classStatus.class_id}/`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${localStorage.getItem("access")}` },
+        },
+      );
+
+      if (response.status === 401) {
+        localStorage.removeItem("access");
+        localStorage.removeItem("refresh");
+        navigate("/login", { replace: true });
+        return;
+      }
+      if (!response.ok) {
+        const data = await response.json();
+        const detail = data.detail || Object.values(data)
+          .flat()
+          .find((message) => typeof message === "string");
+        throw new Error(detail || "Could not remove this class status.");
+      }
+
+      const refreshResponse = await fetch("/api/auth/users/", {
+        headers: { Authorization: `Bearer ${localStorage.getItem("access")}` },
+      });
+      if (refreshResponse.status === 401) {
+        localStorage.removeItem("access");
+        localStorage.removeItem("refresh");
+        navigate("/login", { replace: true });
+        return;
+      }
+      if (!refreshResponse.ok) {
+        throw new Error("The class status was removed, but the user list could not be refreshed.");
+      }
+      setUsers(await refreshResponse.json());
+    } catch (requestError) {
+      setError(requestError.message || "Could not remove this class status.");
+    } finally {
+      setRemovingClassStatusKey(null);
+    }
+  }
+
   function renderTable(title, tableUsers) {
     return (
       <section className="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -151,19 +203,20 @@ function User_Management() {
           </h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[900px] border-collapse text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-3 font-semibold">Name</th>
                 <th className="px-5 py-3 font-semibold">Student number</th>
                 <th className="px-5 py-3 font-semibold">Email</th>
+                <th className="px-5 py-3 font-semibold">Class status</th>
                 <th className="px-5 py-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {tableUsers.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-5 py-8 text-center text-slate-500">
+                  <td colSpan={5} className="px-5 py-8 text-center text-slate-500">
                     No {title.toLowerCase()} found.
                   </td>
                 </tr>
@@ -203,6 +256,36 @@ function User_Management() {
                           onChange={(event) => setEditValues({ ...editValues, email: event.target.value })}
                         />
                       ) : user.email || "—"}
+                    </td>
+                    <td className="px-5 py-3">
+                      {user.class_statuses.length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                          {user.class_statuses.map((classStatus) => (
+                            <span key={`${classStatus.class_id}:${classStatus.status}`} className="inline-flex items-center gap-1.5">
+                              <span
+                                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                  classStatus.status === "enrolled" || classStatus.status === "tutor"
+                                    ? "bg-green-50 text-green-800"
+                                    : "bg-amber-50 text-amber-800"
+                                }`}
+                              >
+                                {classStatus.subject}: {classStatus.status}
+                              </span>
+                              {(classStatus.status === "enrolled" || classStatus.status === "tutor") && (
+                                <button
+                                  type="button"
+                                  disabled={removingClassStatusKey === `${user.id}:${classStatus.class_id}`}
+                                  aria-label={`Remove ${user.name} from ${classStatus.subject} as ${classStatus.status}`}
+                                  className="rounded px-1.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                                  onClick={() => removeClassStatus(user, classStatus)}
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </span>
+                          ))}
+                        </div>
+                      ) : "—"}
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-2">

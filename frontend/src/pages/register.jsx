@@ -1,12 +1,13 @@
 // @ts-check
 import { useNavigate } from 'react-router-dom'
+import { apiFetch as fetch } from '../api.js'
 import AuthForm from '../AuthForm'
 import { studentField } from '../authFields.js'
 
 const fields = [
   studentField,
   { name: 'name', label: 'Name', autoComplete: 'name', type: 'text', placeholder: 'Enter a sample full name' },
-  { name: 'email', label: 'Email', autoComplete: 'email', type: 'email', placeholder: 'Enter your email address' },
+  { name: 'email', label: 'Email', autoComplete: 'email', type: 'email', placeholder: 'name@up.edu.ph' },
   { name: 'password', label: 'Password', autoComplete: 'new-password', type: 'password', placeholder: 'Choose a sample password' },
   { name: 'confirm', label: 'Confirm Password', autoComplete: 'new-password', type: 'password', placeholder: 'Re-enter your sample password' },
 ]
@@ -50,6 +51,9 @@ export default function Register() {
       validate={(values) => {
         if (!String(values.get('name') ?? '').trim()) {
           return { name: 'name', message: 'Enter your name.' }
+        }
+        if (!/^[^\s@]+@up\.edu\.ph$/i.test(String(values.get('email') ?? '').trim())) {
+          return { name: 'email', message: 'Use your @up.edu.ph email address.' }
         }
         if (values.get('password') !== values.get('confirm')) {
           return { name: 'confirm', message: 'The passwords don’t match.' }
