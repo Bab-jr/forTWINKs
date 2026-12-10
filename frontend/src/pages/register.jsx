@@ -18,11 +18,15 @@ export default function Register() {
     <AuthForm
       pageTitle="Register"
       heading="Register"
-      fields={fields}
       submitLabel="Register"
+
+      fields={fields}
+
       successMessage="Registration successful. Redirecting to your dashboard..."
       alternate={{ prompt: 'Already have an account?', href: '/login', label: 'Log in' }}
+
       onSubmit={async (values) => {
+
         const response = await fetch('/api/auth/register/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -34,26 +38,33 @@ export default function Register() {
             password_confirm: String(values.get('confirm') ?? ''),
           }),
         })
+
         const data = await response.json()
 
         if (!response.ok) {
           const firstError = Object.values(data)
             .flat()
             .find((message) => typeof message === 'string')
+
           throw new Error(firstError || 'Registration failed. Please check your details.')
         }
 
         localStorage.setItem('access', data.access)
         localStorage.setItem('refresh', data.refresh)
         navigate('/student-dashboard', { replace: true })
+
       }}
+
       validate={(values) => {
+
         if (!String(values.get('name') ?? '').trim()) {
           return { name: 'name', message: 'Enter your name.' }
         }
+
         if (values.get('password') !== values.get('confirm')) {
           return { name: 'confirm', message: 'The passwords don’t match.' }
         }
+
         return null
       }}
     />

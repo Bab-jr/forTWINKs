@@ -1,1 +1,7 @@
+@import url('https://googleapis.com');
 @import "tailwindcss";
+
+@theme {
+  --font-open-sans: "Open Sans", sans-serif;
+  --font-sans: "Open Sans", sans-serif;
+}

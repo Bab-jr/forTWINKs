@@ -21,11 +21,15 @@ from .serializers import (
 
 class IsSuperuser(BasePermission):
     def has_permission(self, request, view):
+        assert isinstance(request.user, User)
+
         return bool(request.user and request.user.is_authenticated and request.user.is_superuser)
 
 
 class IsStudent(BasePermission):
     def has_permission(self, request, view):
+        assert isinstance(request.user, User)
+
         return bool(
             request.user
             and request.user.is_authenticated
@@ -142,6 +146,9 @@ class TutorApplicationListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
+
+        assert isinstance(user, User)
+
         if user.role == User.Role.ADMIN:
             return TutorRequest.objects.all()
         return TutorRequest.objects.filter(user=user)
