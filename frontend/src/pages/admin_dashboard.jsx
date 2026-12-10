@@ -142,15 +142,15 @@ function Admin_Dashboard() {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-crust text-text md:flex-row">
+    <div className="app-background flex min-h-dvh flex-col bg-crust text-text md:flex-row">
       {/* phones: top bar with burger */}
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-crust p-3 md:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between p-3 md:hidden">
         {menuOpen && (
           <button
             type="button"
             aria-label="Close menu"
             tabIndex={-1}
-            className="fixed inset-0 -z-10 cursor-default bg-crust/70"
+            className="fixed inset-0 -z-10 cursor-default"
             onClick={() => setMenuOpen(false)}
           />
         )}
@@ -199,7 +199,7 @@ function Admin_Dashboard() {
       </header>
 
       {/* md and up: sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-crust p-5 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col p-5 md:flex">
         <div>
           <p className="text-2xl font-bold text-text">forTWINKs</p>
           <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-subtext-0">Admin</p>
@@ -213,16 +213,16 @@ function Admin_Dashboard() {
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col p-3 pt-0 md:p-3 md:pl-0">
-        <header className="items-center gap-4 px-2 pb-3 pt-1 md:px-3 md:pb-4 md:pt-3">
-          <h1 className="text-2xl font-bold tracking-tight text-text md:text-4xl">
+        <header className="items-center gap-4 px-3 pb-3 pt-1 md:px-6 md:pb-4 md:pt-3">
+          <h1 className="text-2xl md:text-right font-bold tracking-tight text-text md:text-4xl">
             {current.title}
           </h1>
-          <p className="mt-1 text-sm font-semibold text-subtext-0">
+          <p className="mt-1 md:text-right text-sm font-semibold text-subtext-0">
             {current.subtitle}
           </p>
         </header>
 
-        <div className="min-h-0 flex-1 rounded-2xl border-2 border-surface-1 bg-mantle p-3 shadow-[inset_0_6px_0_0_color-mix(in_srgb,var(--color-mantle),black_12%)] sm:p-6 md:rounded-3xl md:p-10">
+        <div className="min-h-0 flex-1 rounded-2xl border-2 border-surface-2 bg-surface-0 p-3 shadow-[inset_0_6px_0_0_var(--color-surface-2)] sm:p-6 md:rounded-3xl md:p-10">
           {activeTab === "users" ? (
             <User_Management />
           ) : activeTab === "classes" ? (

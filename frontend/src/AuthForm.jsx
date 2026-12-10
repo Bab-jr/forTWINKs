@@ -64,7 +64,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
   }
 
   return (
-    <main className="relative flex min-h-dvh flex-col items-center justify-center gap-5 bg-crust p-3 sm:p-6 lg:gap-0">
+    <main className="app-background relative flex min-h-dvh flex-col items-center justify-center gap-5 bg-crust p-3 sm:p-6 lg:gap-0">
       <title>{pageTitle}</title>
 
       <form

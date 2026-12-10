@@ -58,14 +58,6 @@ function Audits() {
 
   return (
     <section>
-      <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Administration</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Audit Logs</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Review database changes, when they occurred, and who performed them.
-        </p>
-      </header>
-
       {error && <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {loading ? (
         <p className="mt-8 text-slate-600">Loading audit logs...</p>
