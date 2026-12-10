@@ -2,6 +2,34 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch as fetch } from "../api.js";
 
+// shared styles, matching the auth form and admin panel
+const BUTTON =
+  "cursor-pointer rounded-xl font-bold tracking-wide transition hover:brightness-110 active:translate-y-1 active:shadow-none " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender " +
+  "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100";
+const BUTTON_PRIMARY = `${BUTTON} bg-green text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)]`;
+const BUTTON_SECONDARY = `${BUTTON} bg-surface-0 text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)]`;
+const BUTTON_ACCENT = `${BUTTON} bg-mauve text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-mauve),black_30%)]`;
+const BUTTON_DANGER = `${BUTTON} bg-red text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-red),black_25%)]`;
+
+const INPUT =
+  "w-full rounded-xl bg-base px-4 py-2.5 font-semibold text-text ring-2 ring-surface-1 " +
+  "placeholder:text-overlay-0 focus:outline-none focus:ring-lavender";
+
+const BACKDROP = "fixed inset-0 flex items-center justify-center bg-crust/80 p-3 sm:p-6";
+const DIALOG =
+  "animate-page-in motion-reduce:animate-none max-h-full w-full overflow-y-auto rounded-2xl bg-base p-6 ring-2 ring-surface-0 sm:p-8";
+
+// one color per class letter badge, repeating (full class names so Tailwind picks them up)
+const CARD_COLORS = [
+  "bg-mauve", "bg-blue", "bg-peach", "bg-teal", "bg-pink", "bg-green", "bg-maroon",
+  "bg-sapphire", "bg-yellow", "bg-lavender", "bg-red", "bg-sky", "bg-flamingo", "bg-rosewater",
+];
+
+function Logo() {
+  return <img src="/favicon2.svg" alt="" className="size-12 shrink-0 md:size-14" />;
+}
+
 function Student_Dashboard() {
   const [user, setUser] = useState(null);
   const [classes, setClasses] = useState([]);
@@ -268,113 +296,137 @@ function Student_Dashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-6xl">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Student Portal</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight">Student Dashboard</h1>
-            {user && (
-              <p className="mt-2 text-sm text-slate-600">
-                {user.name} <span className="px-1 text-slate-400">·</span> {user.student_number}
-              </p>
-            )}
-          </div>
-          <button
-            type="button"
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            onClick={logOut}
+    <div className=" flex min-h-dvh flex-col bg-crust text-text">
+      <header className="flex flex-col gap-4 p-3 sm:flex-row sm:items-center sm:justify-between md:p-5">
+        <div className="flex px-5 items-center gap-3">
+          <Logo />
+          <p className="text-2xl font-bold text-text md:text-3xl">forTWINKs</p>
+        </div>
+
+        {/* user card */}
+        <div className="flex items-center gap-3 rounded-2xl bg-base p-3 ring-2 ring-surface-0">
+          <span
+            aria-hidden="true"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-lavender text-lg font-bold uppercase text-base"
           >
+            {user?.name?.charAt(0) || "?"}
+          </span>
+          <div className="min-w-0 flex-1 sm:mr-3">
+            <p className="truncate font-bold text-text">{user?.name || "Student"}</p>
+            <p className="truncate text-xs font-semibold text-subtext-0">{user?.student_number}</p>
+          </div>
+          <button type="button" className={`${BUTTON_DANGER} shrink-0 px-4 py-2 text-sm`} onClick={logOut}>
             Log out
           </button>
-        </header>
+        </div>
+      </header>
 
-        <section className="mt-10">
-          <div className="mb-5">
-            <h2 className="text-2xl font-semibold">Available Classes</h2>
-            <p className="mt-1 text-sm text-slate-600">Select a class to apply to join or apply to be its tutor.</p>
+      <main className="flex flex-1 flex-col p-3 pt-0 md:p-5 md:pt-0">
+        <section
+          aria-label="Available classes"
+          className="flex-1 rounded-2xl border-2 border-surface-2 bg-surface-0 p-3 shadow-[inset_0_6px_0_0_var(--color-surface-2)] sm:p-6 md:rounded-3xl md:p-10"
+        >
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold tracking-tight text-text md:text-3xl">
+              Available Classes
+            </h1>
+            <p className="mt-1 text-sm font-semibold text-subtext-0">
+              Select a class to join or apply to be its tutor.
+            </p>
           </div>
 
-          {error && <p role="alert" className="mb-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-          {loading ? (
-            <p className="text-slate-600">Loading classes...</p>
-          ) : !error ? (
-            <>
-              {classes.length === 0 && (
-                <p className="mb-5 rounded-xl border border-slate-200 bg-white p-6 text-slate-600">
-                  There are no classes available yet.
-                </p>
-              )}
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {classes.map((classItem) => (
-                <article key={classItem.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                  <button
-                    type="button"
-                    aria-label={`Choose an action for ${classItem.subject}`}
-                    className="flex min-h-60 w-full flex-col p-5 text-left transition hover:bg-blue-50/40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-600"
-                    onClick={() => openClassOptions(classItem)}
-                  >
-                    <span className="text-lg font-semibold text-slate-900">{classItem.subject}</span>
-                    <span className="mt-4 grid w-full gap-3 text-sm">
-                      <span>
-                        <span className="block font-medium text-slate-500">Days</span>
-                        <span className="mt-0.5 block text-slate-800">{classItem.day.join(", ")}</span>
-                      </span>
-                      <span>
-                        <span className="block font-medium text-slate-500">Time</span>
-                        <span className="mt-0.5 block text-slate-800">{classItem.time.slice(0, 5)}</span>
-                      </span>
-                      <span>
-                        <span className="block font-medium text-slate-500">Venue</span>
-                        <span className="mt-0.5 block text-slate-800">{classItem.venue}</span>
-                      </span>
-                    </span>
-                    <span className="mt-auto flex w-full justify-between gap-4 border-t border-slate-100 pt-4 text-sm">
-                      <span className="text-slate-600">
-                        Tutor <span className="font-medium text-slate-900">{classItem.tutor_name || "Not assigned"}</span>
-                      </span>
-                      <span className="text-slate-600">
-                        Attendees <span className="font-medium text-slate-900">{classItem.attendee_count}/{classItem.max_attendees}</span>
-                      </span>
-                    </span>
-                    {classItem.enrollment_status && (
-                      <span className={`mt-3 self-start rounded-full px-2.5 py-1 text-xs font-semibold ${
-                        classItem.enrollment_status === "enrolled"
-                          ? "bg-green-50 text-green-800"
-                          : "bg-amber-50 text-amber-800"
-                      }`}>
-                        {classItem.enrollment_status === "enrolled" ? "Enrolled" : "Waitlisted"}
-                      </span>
-                    )}
-                  </button>
-                </article>
-              ))}
-              <button
-                type="button"
-                className="flex min-h-60 flex-col items-center justify-center rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/50 p-5 text-center text-blue-800 transition hover:border-blue-500 hover:bg-blue-50"
-                onClick={() => {
-                  setCourseRequestError("");
-                  setCourseRequestMessage("");
-                  setIsCourseRequestOpen(true);
-                }}
-              >
-                <span className="text-4xl font-light" aria-hidden="true">+</span>
-                <span className="mt-2 font-semibold">Request new class</span>
-              </button>
-            </div>
-            </>
-          ) : null}
           {courseRequestMessage && (
-            <p role="status" className="mt-5 rounded-lg bg-green-50 p-3 text-sm text-green-800">
+            <p role="status" className="mb-5 rounded-xl bg-base px-4 py-3 text-sm font-semibold text-green ring-2 ring-green">
               {courseRequestMessage}
             </p>
           )}
+          {error && (
+            <p role="alert" className="mb-5 rounded-xl bg-base px-4 py-3 text-sm font-semibold text-red ring-2 ring-red">
+              {error}
+            </p>
+          )}
+
+          {loading ? (
+            <p className="animate-page-in motion-reduce:animate-none font-semibold text-subtext-0">
+              Loading classes...
+            </p>
+          ) : !error ? (
+            <>
+              {classes.length === 0 && (
+                <p className="mb-5 rounded-2xl bg-base p-6 font-semibold text-subtext-0 ring-2 ring-surface-1">
+                  No classes yet. Be the first to request one! 🌱
+                </p>
+              )}
+              <div className="animate-page-in motion-reduce:animate-none grid grid-cols-1 gap-5 pb-1 md:grid-cols-2 xl:grid-cols-3">
+                {classes.map((classItem, index) => (
+                  <button
+                    key={classItem.id}
+                    type="button"
+                    aria-label={`Choose an action for ${classItem.subject}`}
+                    className={`${BUTTON} flex min-h-60 w-full flex-col bg-base p-5 text-left text-text ring-2 ring-surface-1 shadow-[0_6px_0_0_var(--color-surface-2)] hover:-translate-y-1 motion-reduce:hover:translate-y-0`}
+                    onClick={() => openClassOptions(classItem)}
+                  >
+                    <span className="flex w-full items-start justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block break-words text-xl font-bold">{classItem.subject}</span>
+                        {classItem.enrollment_status && (
+                          <span className={`mt-2 inline-block rounded-lg px-2.5 py-1 text-xs font-bold text-base ${
+                            classItem.enrollment_status === "enrolled" ? "bg-green" : "bg-peach"
+                          }`}>
+                            {classItem.enrollment_status === "enrolled" ? "Enrolled" : "Waitlisted"}
+                          </span>
+                        )}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`flex size-12 shrink-0 items-center justify-center rounded-xl text-2xl font-bold uppercase text-crust ${CARD_COLORS[index % CARD_COLORS.length]}`}
+                      >
+                        {classItem.subject.trim().charAt(0)}
+                      </span>
+                    </span>
+                    <span className="mb-4 mt-4 grid w-full gap-3 text-sm">
+                      {[
+                        ["Days", classItem.day.join(", "), "text-blue"],
+                        ["Time", classItem.time.slice(0, 5), "text-peach"],
+                        ["Venue", classItem.venue, "text-teal"],
+                      ].map(([label, value, color]) => (
+                        <span key={label}>
+                          <span className={`block text-xs font-bold uppercase ${color}`}>{label}</span>
+                          <span className="mt-0.5 block font-semibold">{value}</span>
+                        </span>
+                      ))}
+                    </span>
+                    <span className="mt-auto flex w-full flex-wrap justify-between gap-2 border-t-2 border-surface-0 pt-4 text-sm font-semibold text-subtext-0">
+                      <span>
+                        Tutor <span className="text-text">{classItem.tutor_name || "Not assigned"}</span>
+                      </span>
+                      <span>
+                        Attendees <span className="text-text">{classItem.attendee_count}/{classItem.max_attendees}</span>
+                      </span>
+                    </span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={`${BUTTON} flex min-h-60 flex-col items-center justify-center border-2 border-dashed border-mauve p-5 text-center text-mauve hover:bg-base`}
+                  onClick={() => {
+                    setCourseRequestError("");
+                    setCourseRequestMessage("");
+                    setIsCourseRequestOpen(true);
+                  }}
+                >
+                  <span className="text-4xl" aria-hidden="true">+</span>
+                  <span className="mt-2">Request new class</span>
+                </button>
+              </div>
+            </>
+          ) : null}
         </section>
-      </div>
+      </main>
 
       {selectedClass && (
         <div
-          className="fixed inset-0 z-10 flex items-center justify-center bg-slate-950/50 p-4"
+          className={`${BACKDROP} z-10`}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !applying && !withdrawing) setSelectedClass(null);
           }}
@@ -383,44 +435,44 @@ function Student_Dashboard() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="class-options-heading"
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className={`${DIALOG} max-w-md`}
           >
-            <h2 id="class-options-heading" className="text-xl font-semibold text-slate-900">
+            <h2 id="class-options-heading" className="text-2xl font-bold text-text">
               {selectedClass.subject}
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm font-semibold text-subtext-0">
               {selectedClass.day.join(", ")} at {selectedClass.time.slice(0, 5)} · {selectedClass.venue}
             </p>
-            <div className="mt-6 grid gap-3">
-              <button
-                type="button"
-                disabled={!canApplyToTutorClass(selectedClass)}
-                className="rounded-lg border border-blue-200 px-4 py-3 text-left font-semibold text-blue-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
-                onClick={() => navigate(`/tutor-application/${selectedClass.id}`)}
-              >
-                {tutorApplicationLabel(selectedClass)}
-              </button>
+            <div className="mt-6 grid gap-4">
               <button
                 type="button"
                 disabled={Boolean(selectedClass.enrollment_status) || applying || withdrawing}
-                className="rounded-lg bg-blue-700 px-4 py-3 text-left font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className={`${BUTTON_PRIMARY} px-4 py-3`}
                 onClick={applyToClass}
               >
                 {applying
                   ? "Applying..."
                   : withdrawing
                     ? "Withdrawing..."
-                  : selectedClass.enrollment_status === "enrolled"
-                    ? "Already enrolled in this class"
-                    : selectedClass.enrollment_status === "waitlisted"
-                      ? "Already on the waitlist"
-                    : "Apply to be in this class"}
+                    : selectedClass.enrollment_status === "enrolled"
+                      ? "Already enrolled in this class"
+                      : selectedClass.enrollment_status === "waitlisted"
+                        ? "Already on the waitlist"
+                        : "Apply to be in this class"}
+              </button>
+              <button
+                type="button"
+                disabled={!canApplyToTutorClass(selectedClass)}
+                className={`${BUTTON_ACCENT} px-4 py-3`}
+                onClick={() => navigate(`/tutor-application/${selectedClass.id}`)}
+              >
+                {tutorApplicationLabel(selectedClass)}
               </button>
               {selectedClass.enrollment_status && (
                 <button
                   type="button"
                   disabled={applying || withdrawing}
-                  className="rounded-lg border border-red-200 px-4 py-3 text-left font-semibold text-red-700 hover:bg-red-50 disabled:cursor-wait disabled:opacity-60"
+                  className={`${BUTTON_DANGER} px-4 py-3`}
                   onClick={withdrawFromClass}
                 >
                   {withdrawing ? "Withdrawing..." : "Withdraw from this class"}
@@ -428,14 +480,14 @@ function Student_Dashboard() {
               )}
             </div>
             {choiceMessage && (
-              <p role="status" className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+              <p role="status" className="mt-5 rounded-lg border border-surface-0 bg-mantle px-4 py-3 text-sm font-semibold text-text">
                 {choiceMessage}
               </p>
             )}
-            <div className="mt-5 flex justify-end">
+            <div className="mt-6 flex justify-end">
               <button
                 type="button"
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className={`${BUTTON_SECONDARY} px-4 py-2 text-sm`}
                 onClick={() => setSelectedClass(null)}
               >
                 Close
@@ -444,9 +496,10 @@ function Student_Dashboard() {
           </section>
         </div>
       )}
+
       {isCourseRequestOpen && (
         <div
-          className="fixed inset-0 z-20 flex items-center justify-center bg-slate-950/50 p-4"
+          className={`${BACKDROP} z-20`}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !submittingCourseRequest) {
               setIsCourseRequestOpen(false);
@@ -457,17 +510,17 @@ function Student_Dashboard() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="course-request-heading"
-            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl"
+            className={`${DIALOG} max-w-lg`}
           >
-            <h2 id="course-request-heading" className="text-xl font-semibold text-slate-900">
+            <h2 id="course-request-heading" className="text-2xl font-bold text-text">
               Request a new class
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm font-semibold text-subtext-0">
               Choose an existing subject or type a new one, then tell us why it should be taught.
             </p>
-            <form className="mt-5 space-y-4" onSubmit={submitCourseRequest}>
+            <form className="mt-6 space-y-5" onSubmit={submitCourseRequest}>
               <div>
-                <label htmlFor="course-request-subject" className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label htmlFor="course-request-subject" className="mb-2 block text-sm font-bold text-text">
                   Subject
                 </label>
                 <input
@@ -478,7 +531,7 @@ function Student_Dashboard() {
                   maxLength={255}
                   value={courseRequestSubject}
                   onChange={(event) => setCourseRequestSubject(event.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className={INPUT}
                 />
                 <datalist id="existing-class-subjects">
                   {[...new Set(classes.map((classItem) => classItem.subject))].map((subject) => (
@@ -487,7 +540,7 @@ function Student_Dashboard() {
                 </datalist>
               </div>
               <div>
-                <label htmlFor="course-request-reason" className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label htmlFor="course-request-reason" className="mb-2 block text-sm font-bold text-text">
                   Why should this class be taught?
                 </label>
                 <textarea
@@ -496,17 +549,17 @@ function Student_Dashboard() {
                   rows={4}
                   value={courseRequestReason}
                   onChange={(event) => setCourseRequestReason(event.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className={INPUT}
                 />
               </div>
               {courseRequestError && (
-                <p role="alert" className="text-sm text-red-700">{courseRequestError}</p>
+                <p role="alert" className="text-sm font-semibold text-red">{courseRequestError}</p>
               )}
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
                   disabled={submittingCourseRequest}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  className={`${BUTTON_SECONDARY} px-4 py-2 text-sm`}
                   onClick={() => setIsCourseRequestOpen(false)}
                 >
                   Cancel
@@ -514,7 +567,7 @@ function Student_Dashboard() {
                 <button
                   type="submit"
                   disabled={submittingCourseRequest}
-                  className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-wait disabled:opacity-50"
+                  className={`${BUTTON_PRIMARY} px-4 py-2 text-sm`}
                 >
                   {submittingCourseRequest ? "Submitting..." : "Submit request"}
                 </button>
@@ -523,7 +576,7 @@ function Student_Dashboard() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 
