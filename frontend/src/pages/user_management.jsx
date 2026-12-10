@@ -2,6 +2,21 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch as fetch } from "../api.js";
 
+const btnBase =
+  "cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
+const btnNeutral = `${btnBase} text-subtext-1 hover:bg-surface-0 hover:text-text`;
+const btnGreen = `${btnBase} bg-green/20 text-green hover:bg-green hover:text-crust`;
+const btnRed = `${btnBase} text-red hover:bg-red hover:text-crust`;
+// text-base on phones stops iOS from zooming into the field on focus
+const inputClass =
+  "w-full rounded-lg bg-mantle px-3 py-2 text-base font-semibold text-text ring-2 ring-surface-1 placeholder:text-overlay-0 focus:outline-none focus:ring-lavender xl:text-sm";
+
+const FIELDS = [
+  { key: "name", label: "Name" },
+  { key: "student_number", label: "Student number", inputProps: { maxLength: 9 } },
+  { key: "email", label: "Email", inputProps: { type: "email" } },
+];
+
 function User_Management() {
   const [users, setUsers] = useState([]);
   const [editingUserId, setEditingUserId] = useState(null);
@@ -194,145 +209,153 @@ function User_Management() {
     }
   }
 
-  function renderTable(title, tableUsers) {
+  // shared pieces, used by both the card layout and the table layout
+
+  function renderField(user, { key, label, inputProps }) {
+    if (editingUserId !== user.id) return user[key] || "—";
     return (
-      <section className="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-5 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">
-            {title} <span className="ml-1 text-sm font-medium text-slate-500">({tableUsers.length})</span>
-          </h2>
-        </div>
-        <div className="overflow-x-auto">
+      <input
+        aria-label={`${label} for ${user.name}`}
+        className={inputClass}
+        value={editValues[key]}
+        onChange={(event) => setEditValues({ ...editValues, [key]: event.target.value })}
+        {...inputProps}
+      />
+    );
+  }
+
+  function renderClassStatuses(user) {
+    if (user.class_statuses.length === 0) return "—";
+    return (
+      <div className="flex flex-wrap gap-2">
+        {user.class_statuses.map((classStatus) => (
+          <span key={`${classStatus.class_id}:${classStatus.status}`} className="inline-flex items-center gap-1.5">
+            <span
+              className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                classStatus.status === "enrolled" || classStatus.status === "tutor"
+                  ? "bg-green/20 text-green"
+                  : "bg-yellow/25 text-peach"
+              }`}
+            >
+              {classStatus.subject}: {classStatus.status}
+            </span>
+            {(classStatus.status === "enrolled" || classStatus.status === "tutor") && (
+              <button
+                type="button"
+                disabled={removingClassStatusKey === `${user.id}:${classStatus.class_id}`}
+                aria-label={`Remove ${user.name} from ${classStatus.subject} as ${classStatus.status}`}
+                className="cursor-pointer rounded-lg px-2 py-1.5 text-xs font-semibold text-red transition hover:bg-red/15 disabled:opacity-50"
+                onClick={() => removeClassStatus(user, classStatus)}
+              >
+                Remove
+              </button>
+            )}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
+  function renderActions(user) {
+    if (editingUserId === user.id) {
+      return (
+        <>
+          <button type="button" disabled={saving} className={btnGreen} onClick={() => saveUser(user.id)}>
+            {saving ? "Saving..." : "Save"}
+          </button>
+          <button type="button" disabled={saving} className={btnNeutral} onClick={() => setEditingUserId(null)}>
+            Cancel
+          </button>
+        </>
+      );
+    }
+    return (
+      <>
+        <button type="button" className={btnNeutral} onClick={() => startEditing(user)}>
+          Edit
+        </button>
+        <button
+          type="button"
+          disabled={user.is_current_user || deletingUserId === user.id}
+          title={user.is_current_user ? "You cannot delete your own admin account." : undefined}
+          className={btnRed}
+          onClick={() => deleteUser(user)}
+        >
+          {deletingUserId === user.id ? "Deleting..." : "Delete"}
+        </button>
+      </>
+    );
+  }
+
+  function renderTable(title, tableUsers) {
+    const heading = (
+      <div className="px-4 pb-2 pt-4 sm:px-5 sm:pt-5">
+        <h2 className="text-xl font-bold text-text">
+          {title} <span className="ml-1 text-sm font-semibold text-subtext-0">({tableUsers.length})</span>
+        </h2>
+      </div>
+    );
+
+    if (tableUsers.length === 0) {
+      return (
+        <section className="overflow-hidden rounded-2xl bg-base">
+          {heading}
+          <p className="px-5 py-8 text-center font-semibold text-subtext-0">
+            No {title.toLowerCase()} found.
+          </p>
+        </section>
+      );
+    }
+
+    return (
+      <section className="overflow-hidden rounded-2xl bg-base">
+        {heading}
+
+        {/* phones and tablets: one card per user */}
+        <ul className="grid gap-3 p-3 sm:p-4 lg:grid-cols-2 xl:hidden">
+          {tableUsers.map((user) => (
+            <li key={user.id} className="rounded-xl bg-mantle p-4">
+              <dl className="space-y-3 text-sm font-semibold text-text">
+                {FIELDS.map((field) => (
+                  <div key={field.key}>
+                    <dt className="text-xs font-bold uppercase tracking-wide text-overlay-1">{field.label}</dt>
+                    <dd className="mt-1 break-words">{renderField(user, field)}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-wide text-overlay-1">Class status</dt>
+                  <dd className="mt-1">{renderClassStatuses(user)}</dd>
+                </div>
+              </dl>
+              <div className="mt-4 flex justify-end gap-1">{renderActions(user)}</div>
+            </li>
+          ))}
+        </ul>
+
+        {/* wide screens: table */}
+        <div className="hidden overflow-x-auto xl:block">
           <table className="w-full min-w-[900px] border-collapse text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="text-xs uppercase tracking-wide text-overlay-1">
               <tr>
-                <th className="px-5 py-3 font-semibold">Name</th>
-                <th className="px-5 py-3 font-semibold">Student number</th>
-                <th className="px-5 py-3 font-semibold">Email</th>
-                <th className="px-5 py-3 font-semibold">Class status</th>
-                <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                {FIELDS.map((field) => (
+                  <th key={field.key} className="px-5 py-3 font-bold">{field.label}</th>
+                ))}
+                <th className="px-5 py-3 font-bold">Class status</th>
+                <th className="px-5 py-3 text-right font-bold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
-              {tableUsers.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-slate-500">
-                    No {title.toLowerCase()} found.
+            <tbody className="divide-y divide-surface-0/60">
+              {tableUsers.map((user) => (
+                <tr key={user.id} className="font-semibold text-text transition hover:bg-mantle/60">
+                  {FIELDS.map((field) => (
+                    <td key={field.key} className="px-5 py-3">{renderField(user, field)}</td>
+                  ))}
+                  <td className="px-5 py-3">{renderClassStatuses(user)}</td>
+                  <td className="px-5 py-3">
+                    <div className="flex justify-end gap-1">{renderActions(user)}</div>
                   </td>
                 </tr>
-              )}
-              {tableUsers.map((user) => {
-                const isEditing = editingUserId === user.id;
-                return (
-                  <tr key={user.id} className="text-slate-700">
-                    <td className="px-5 py-3">
-                      {isEditing ? (
-                        <input
-                          aria-label={`Name for ${user.name}`}
-                          className="w-full rounded-md border border-slate-300 px-2.5 py-2"
-                          value={editValues.name}
-                          onChange={(event) => setEditValues({ ...editValues, name: event.target.value })}
-                        />
-                      ) : user.name}
-                    </td>
-                    <td className="px-5 py-3">
-                      {isEditing ? (
-                        <input
-                          aria-label={`Student number for ${user.name}`}
-                          className="w-full rounded-md border border-slate-300 px-2.5 py-2"
-                          maxLength={9}
-                          value={editValues.student_number}
-                          onChange={(event) => setEditValues({ ...editValues, student_number: event.target.value })}
-                        />
-                      ) : user.student_number}
-                    </td>
-                    <td className="px-5 py-3">
-                      {isEditing ? (
-                        <input
-                          aria-label={`Email for ${user.name}`}
-                          className="w-full rounded-md border border-slate-300 px-2.5 py-2"
-                          type="email"
-                          value={editValues.email}
-                          onChange={(event) => setEditValues({ ...editValues, email: event.target.value })}
-                        />
-                      ) : user.email || "—"}
-                    </td>
-                    <td className="px-5 py-3">
-                      {user.class_statuses.length > 0 ? (
-                        <div className="flex flex-wrap gap-2">
-                          {user.class_statuses.map((classStatus) => (
-                            <span key={`${classStatus.class_id}:${classStatus.status}`} className="inline-flex items-center gap-1.5">
-                              <span
-                                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                                  classStatus.status === "enrolled" || classStatus.status === "tutor"
-                                    ? "bg-green-50 text-green-800"
-                                    : "bg-amber-50 text-amber-800"
-                                }`}
-                              >
-                                {classStatus.subject}: {classStatus.status}
-                              </span>
-                              {(classStatus.status === "enrolled" || classStatus.status === "tutor") && (
-                                <button
-                                  type="button"
-                                  disabled={removingClassStatusKey === `${user.id}:${classStatus.class_id}`}
-                                  aria-label={`Remove ${user.name} from ${classStatus.subject} as ${classStatus.status}`}
-                                  className="rounded px-1.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
-                                  onClick={() => removeClassStatus(user, classStatus)}
-                                >
-                                  Remove
-                                </button>
-                              )}
-                            </span>
-                          ))}
-                        </div>
-                      ) : "—"}
-                    </td>
-                    <td className="px-5 py-3">
-                      <div className="flex justify-end gap-2">
-                        {isEditing ? (
-                          <>
-                            <button
-                              type="button"
-                              disabled={saving}
-                              className="rounded-md bg-blue-700 px-3 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
-                              onClick={() => saveUser(user.id)}
-                            >
-                              {saving ? "Saving..." : "Save"}
-                            </button>
-                            <button
-                              type="button"
-                              disabled={saving}
-                              className="rounded-md border border-slate-300 px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
-                              onClick={() => setEditingUserId(null)}
-                            >
-                              Cancel
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              className="rounded-md border border-slate-300 px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
-                              onClick={() => startEditing(user)}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              disabled={user.is_current_user || deletingUserId === user.id}
-                              title={user.is_current_user ? "You cannot delete your own admin account." : undefined}
-                              className="rounded-md border border-red-200 px-3 py-2 font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                              onClick={() => deleteUser(user)}
-                            >
-                              {deletingUserId === user.id ? "Deleting..." : "Delete"}
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+              ))}
             </tbody>
           </table>
         </div>
@@ -341,20 +364,22 @@ function User_Management() {
   }
 
   if (loading) {
-    return <p className="text-slate-600">Loading users...</p>;
+    return <p className="font-semibold text-subtext-0">Loading users...</p>;
   }
 
   const students = users.filter((user) => !user.is_superuser);
   const admins = users.filter((user) => user.is_superuser);
 
   return (
-    <div>
-      <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Administration</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">User Management</h1>
-        <p className="mt-2 text-sm text-slate-600">User stuff bla bla bla</p>
-      </header>
-      {error && <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    <div className="space-y-6">
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl bg-red/15 p-3 text-sm font-semibold text-red ring-1 ring-red"
+        >
+          {error}
+        </p>
+      )}
       {renderTable("Students", students)}
       {renderTable("Admins", admins)}
     </div>
