@@ -6,6 +6,13 @@ import Class_Management from "./class_management.jsx";
 import Notifications from "./notifications.jsx";
 import User_Management from "./user_management.jsx";
 
+const TABS = [
+  { id: "notifications", label: "Notifications" },
+  { id: "users", label: "User Management" },
+  { id: "classes", label: "Class Management" },
+  { id: "audits", label: "Audit Logs" },
+];
+
 function Admin_Dashboard() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [error, setError] = useState("");
@@ -61,13 +68,13 @@ function Admin_Dashboard() {
   if (!isAdmin) {
     if (error) {
       return (
-        <main className="space-y-4 p-8">
-          <p role="alert" className="text-red">
+        <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-crust p-6">
+          <p role="alert" className="font-semibold text-red">
             {error}
           </p>
           <button
             type="button"
-            className="rounded bg-green px-4 py-2 font-medium text-base hover:bg-green"
+            className="cursor-pointer rounded-xl bg-green px-6 py-2.5 text-base font-bold tracking-wide shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none"
             onClick={() => navigate("/login", { replace: true })}
           >
             Return to login
@@ -76,73 +83,48 @@ function Admin_Dashboard() {
       );
     }
 
-    return <p className="p-8 text-teal">Verifying admin access...</p>;
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-crust p-6">
+        <p className="animate-page-in font-semibold text-subtext-0">Verifying admin access...</p>
+      </main>
+    );
   }
 
   return (
-    <div className="flex min-h-screen bg-mantle text-tex">
-      <aside className="flex w-64 shrink-0 flex-col border-r border-surface-0 bg-base p-5">
-
+    <div className="flex min-h-dvh bg-crust text-text">
+      <aside className="sticky top-0 flex h-dvh w-64 shrink-0 flex-col border-surface-0 bg-crust p-5">
         <div>
-          <p className="text-lg font-bold text-text">forTWINKs</p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-text">
-            Admin stuff
+          <p className="text-2xl font-bold text-text">forTWINKs</p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-subtext-0">
+            Admin
           </p>
         </div>
 
-        <nav className="mt-10 space-y-2" aria-label="Admin navigation">
-          <button
-            type="button"
-            aria-current={activeTab === "notifications" ? "page" : undefined}
-            className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
-              activeTab === "notifications"
-                ? "bg-crust text-sapphire"
-                : "text-lavender hover:bg-mantle"
-            }`}
-            onClick={() => setActiveTab("notifications")}
-          >
-            Notifications
-          </button>
-          <button
-            type="button"
-            aria-current={activeTab === "users" ? "page" : undefined}
-            className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
-              activeTab === "users"
-                ? "bg-crust text-sapphire"
-                : "text-lavender hover:bg-mantle"
-            }`}
-            onClick={() => setActiveTab("users")}
-          >
-            User Management
-          </button>
-          <button
-            type="button"
-            aria-current={activeTab === "classes" ? "page" : undefined}
-            className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
-              activeTab === "classes"
-                ? "bg-crust text-sapphire"
-                : "text-lavender hover:bg-mantle"
-            }`}
-            onClick={() => setActiveTab("classes")}
-          >
-            Class Management
-          </button>
-          <button
-            type="button"
-            aria-current={activeTab === "audits" ? "page" : undefined}
-            className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
-              activeTab === "audits"
-                ? "bg-crust text-sapphire"
-                : "text-lavender hover:bg-mantle"
-            }`}
-            onClick={() => setActiveTab("audits")}
-          >
-            Audit Logs
-          </button>
+        <nav className="mt-10 space-y-6" aria-label="Admin navigation">
+          {TABS.map(({ id, label }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-current={active ? "page" : undefined}
+                onClick={() => setActiveTab(id)}
+               className={
+                  "w-full cursor-pointer rounded-xl px-4 py-2.5 text-left text-base font-bold tracking-wide transition " +
+                  (active
+                    ? "translate-y-1 bg-mauve text-base shadow-none"
+                    : "bg-surface-0 hover:text-base text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] hover:shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-mauve),black_30%)] hover:bg-mauve active:translate-y-1 active:shadow-none")
+                }
+              >
+                {label}
+              </button>
+            );
+          })}
         </nav>
+
         <button
           type="button"
-          className="mt-auto w-full cursor-pointer rounded-xl bg-green py-2.5 text-base font-bold tracking-wide text-crust shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-50 sm:text-lg"
+          className="mt-auto w-full cursor-pointer rounded-xl bg-red py-2.5 text-base font-bold tracking-wide text-crust shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-red),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none"
           onClick={() => {
             localStorage.removeItem("access");
             localStorage.removeItem("refresh");
@@ -152,20 +134,23 @@ function Admin_Dashboard() {
           Log out
         </button>
       </aside>
-      <main className="min-w-0 flex-1 p-6 md:p-10">
-        {activeTab === "users" ? (
-          <User_Management />
-        ) : activeTab === "classes" ? (
-          <Class_Management
-            courseRequest={courseRequestToCreate}
-            onCourseRequestCancelled={cancelCourseRequestClass}
-            onCourseRequestCreated={() => setCourseRequestToCreate(null)}
-          />
-        ) : activeTab === "audits" ? (
-          <Audits />
-        ) : (
-          <Notifications onAcceptCourseRequest={acceptCourseRequest} />
-        )}
+
+      <main className="min-w-0 flex-1 p-3 pl-0">
+        <div className="min-h-[calc(100dvh-1.5rem)] rounded-3xl border-3 border-surface-1 bg-mantle p-6 shadow-[inset_0_6px_0_0_color-mix(in_srgb,var(--color-mantle),black_12%)] md:p-10">
+          {activeTab === "users" ? (
+            <User_Management />
+          ) : activeTab === "classes" ? (
+            <Class_Management
+              courseRequest={courseRequestToCreate}
+              onCourseRequestCancelled={cancelCourseRequestClass}
+              onCourseRequestCreated={() => setCourseRequestToCreate(null)}
+            />
+          ) : activeTab === "audits" ? (
+            <Audits />
+          ) : (
+            <Notifications onAcceptCourseRequest={acceptCourseRequest} />
+          )}
+        </div>
       </main>
     </div>
   );

@@ -68,7 +68,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
       <title>{pageTitle}</title>
 
       <form
-        className="animate-page-in motion-reduce:animate-none w-full max-w-md space-y-8 rounded-3xl bg-base p-4 ring-2 ring-surface-0 sm:space-y-12 sm:p-10"
+        className="animate-page-in motion-reduce:animate-none w-full max-w-md space-y-12 rounded-2xl bg-base p-10 ring-2 ring-surface-0 sm:space-y-12 sm:p-10"
         aria-describedby="auth-notice"
         onSubmit={handleSubmit}
         onChange={() => {
@@ -96,6 +96,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
                     setError(null)
                     setComplete(false)
                   }}
+                  // className="w-24 cursor-pointer rounded-xl bg-surface-0 py-2 text-sm font-bold tracking-wide text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none sm:w-28 sm:py-2.5"
                   className="w-24 cursor-pointer rounded-xl bg-surface-0 py-2 text-sm font-bold tracking-wide text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none sm:w-28 sm:py-2.5"
                 >
                   {current?.label}
@@ -121,7 +122,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
                 aria-invalid={hasError || undefined}
                 aria-describedby={hasError ? 'auth-error' : undefined}
                 className={
-                  'w-full rounded-xl bg-base px-4 py-2.5 text-base font-semibold text-text ring-2 ' +
+                  'w-full rounded-xl bg-base px-4 py-2.5 font-semibold text-text ring-2 ' +
                   'placeholder:text-overlay-0 focus:outline-none focus:ring-lavender sm:text-lg ' +
                   (hasError ? 'ring-red' : 'ring-surface-1')
                 }
@@ -133,7 +134,7 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
         <button
           type="submit"
           disabled={loading}
-          className="w-full cursor-pointer rounded-xl bg-green py-2.5 text-base font-bold tracking-wide text-crust shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-50 sm:text-lg"
+          className="w-full cursor-pointer rounded-xl bg-green py-2.5 text-base font-bold tracking-wide shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-50 sm:text-lg"
         >
           {loading ? 'Please wait...' : submitLabel}
         </button>
@@ -163,13 +164,13 @@ export default function AuthForm({ pageTitle, heading, fields, submitLabel, succ
       )}
 
       {error && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] sm:bottom-40">
+        <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)] sm:bottom-25">
           <div className="pointer-events-auto w-full max-w-md animate-toast-in motion-reduce:animate-none">
             <div
               key={shake}
               role="alert"
               className={
-                'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-red ring-2 ring-red' +
+                'flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-red ring-2 bg-flamingo ring-red' +
                 'bg-[color-mix(in_srgb,var(--color-red)_15%,var(--color-mantle))] ' +
                 (shake > 0 ? 'animate-shake motion-reduce:animate-none' : '')
               }
