@@ -1,0 +1,4 @@
+[tool.basedpyright]
+typeCheckingMode = "standard"
+reportIncompatibleVariableOverride = false
+reportIncompatibleMethodOverride = "warning"
