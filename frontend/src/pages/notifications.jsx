@@ -9,6 +9,24 @@ function getErrorMessage(data, fallback) {
   return firstError || fallback;
 }
 
+const BUTTON =
+  "cursor-pointer rounded-xl px-4 py-2 text-sm font-bold tracking-wide transition hover:brightness-110 active:translate-y-1 active:shadow-none " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender " +
+  "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100";
+const btnGreen = `${BUTTON} bg-green text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)]`;
+const btnRed = `${BUTTON} bg-red text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-red),black_25%)]`;
+const btnBlue = `${BUTTON} bg-blue text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-blue),black_25%)]`;
+const CARD = "rounded-xl bg-base ring-2 ring-surface-1 shadow-[0_6px_0_0_var(--color-surface-2)]";
+
+function statusBadge(status) {
+  const [label, color] = status === "approved"
+    ? ["Accepted", "bg-green/20 text-green"]
+    : status === "rejected"
+      ? ["Denied", "bg-red/15 text-red"]
+      : ["Pending", "bg-yellow/25 text-peach"];
+  return <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${color}`}>{label}</span>;
+}
+
 function Notifications({ onAcceptCourseRequest }) {
   const [applications, setApplications] = useState([]);
   const [courseRequests, setCourseRequests] = useState([]);
@@ -166,161 +184,139 @@ function Notifications({ onAcceptCourseRequest }) {
     }
   }
 
+  function renderActions(item, working, onAccept, onDeny) {
+    if (item.status !== "pending") {
+      return <span className="text-sm font-semibold text-overlay-1">Reviewed</span>;
+    }
+    return (
+      <>
+        <button type="button" disabled={working} className={btnGreen} onClick={onAccept}>
+          Accept
+        </button>
+        <button type="button" disabled={working} className={btnRed} onClick={onDeny}>
+          Deny
+        </button>
+      </>
+    );
+  }
+
+  // cards on phones and tablets, a table on wide screens
+  function renderTable({ id, title, empty, rows, columns, actions }) {
+    return (
+      <section id={id} className="space-y-4">
+        <h2 className="text-2xl font-bold text-text">
+          {title} <span className="ml-1 text-sm font-semibold text-subtext-0">({rows.length})</span>
+        </h2>
+
+        {rows.length === 0 ? (
+          <p className={`${CARD} px-5 py-8 text-center font-semibold text-subtext-0`}>{empty}</p>
+        ) : (
+          <>
+            <ul className="grid gap-5 pb-1.5 lg:grid-cols-2 xl:hidden">
+              {rows.map((row) => (
+                <li key={row.id} className={`${CARD} p-5`}>
+                  <dl className="space-y-3 text-sm font-semibold text-text">
+                    {columns.map(([label, render]) => (
+                      <div key={label}>
+                        <dt className="text-xs font-bold uppercase tracking-wide text-overlay-1">{label}</dt>
+                        <dd className="mt-1 break-words">{render(row)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="mt-4 flex flex-wrap items-center justify-end gap-3 pb-1">{actions(row)}</div>
+                </li>
+              ))}
+            </ul>
+
+            <div className={`${CARD} hidden overflow-x-auto xl:block`}>
+              <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+                <thead className="text-xs uppercase tracking-wide text-subtext-0 [&_th]:bg-mantle">
+                  <tr>
+                    {columns.map(([label]) => (
+                      <th key={label} className="px-5 py-3 font-bold">{label}</th>
+                    ))}
+                    <th className="px-5 py-3 text-right font-bold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y-2 divide-surface-0">
+                  {rows.map((row) => (
+                    <tr key={row.id} className="font-semibold text-text transition hover:bg-mantle/60">
+                      {columns.map(([label, render]) => (
+                        <td key={label} className="max-w-sm break-words px-5 py-3">{render(row)}</td>
+                      ))}
+                      <td className="px-5 py-3">
+                        <div className="flex flex-wrap items-center justify-end gap-3 pb-1">{actions(row)}</div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
+    );
+  }
+
   return (
-    <div className="space-y-12">
-    <section id="tutor_applications">
-      <header>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Tutor Applications</h1>
-      </header>
-
-      {error && <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {loading ? (
-        <p className="mt-8 text-slate-600">Loading tutor applications...</p>
-      ) : (
-        <div className="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[900px] border-collapse text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-5 py-3 font-semibold">Student number</th>
-                <th className="px-5 py-3 font-semibold">Applicant</th>
-                <th className="px-5 py-3 font-semibold">Class</th>
-                <th className="px-5 py-3 font-semibold">Credentials</th>
-                <th className="px-5 py-3 font-semibold">Submitted</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 text-right font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {applications.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-5 py-8 text-center text-slate-500">
-                    No tutor applications have been submitted.
-                  </td>
-                </tr>
-              ) : applications.map((application) => (
-                <tr key={application.id} className="text-slate-700">
-                  <td className="px-5 py-3">{application.student_number}</td>
-                  <td className="px-5 py-3">{application.applicant_name}</td>
-                  <td className="px-5 py-3">{application.class_subject}</td>
-                  <td className="px-5 py-3">
-                    {application.credential_url ? (
-                      <button
-                        type="button"
-                        className="font-semibold text-blue-700 hover:underline"
-                        onClick={() => downloadCredential(application)}
-                      >
-                        Download PDF
-                      </button>
-                    ) : "Unavailable"}
-                  </td>
-                  <td className="px-5 py-3">{new Date(application.time).toLocaleString()}</td>
-                  <td className="px-5 py-3 capitalize">
-                    {application.status === "approved"
-                      ? "Accepted"
-                      : application.status === "rejected"
-                        ? "Denied"
-                        : "Pending"}
-                  </td>
-                  <td className="px-5 py-3">
-                    {application.status === "pending" ? (
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          disabled={workingApplicationId === application.id}
-                          className="rounded-md bg-green-700 px-3 py-2 font-semibold text-white hover:bg-green-800 disabled:opacity-50"
-                          onClick={() => reviewApplication(application, "accept")}
-                        >
-                          Accept
-                        </button>
-                        <button
-                          type="button"
-                          disabled={workingApplicationId === application.id}
-                          className="rounded-md border border-red-200 px-3 py-2 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
-                          onClick={() => reviewApplication(application, "deny")}
-                        >
-                          Deny
-                        </button>
-                      </div>
-                    ) : <span className="block text-right text-slate-400">Reviewed</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <div className="space-y-10">
+      {error && (
+        <p role="alert" className="rounded-xl bg-base px-4 py-3 text-sm font-semibold text-red ring-2 ring-red">
+          {error}
+        </p>
       )}
-    </section>
-    <section id="course_requests">
-      <header>
-        <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Course Requests</h2>
-      </header>
 
       {loading ? (
-        <p className="mt-6 text-slate-600">Loading course requests...</p>
+        <p className="font-semibold text-subtext-0">Loading notifications...</p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[1000px] border-collapse text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-5 py-3 font-semibold">Student number</th>
-                <th className="px-5 py-3 font-semibold">Requester</th>
-                <th className="px-5 py-3 font-semibold">Subject</th>
-                <th className="px-5 py-3 font-semibold">Submitted</th>
-                <th className="px-5 py-3 font-semibold">Reason</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 text-right font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {courseRequests.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-5 py-8 text-center text-slate-500">
-                    No course requests have been submitted.
-                  </td>
-                </tr>
-              ) : courseRequests.map((courseRequest) => (
-                <tr key={courseRequest.id} className="text-slate-700">
-                  <td className="px-5 py-3">{courseRequest.student_number}</td>
-                  <td className="px-5 py-3">{courseRequest.applicant_name}</td>
-                  <td className="px-5 py-3">{courseRequest.subject}</td>
-                  <td className="px-5 py-3">{new Date(courseRequest.time).toLocaleString()}</td>
-                  <td className="max-w-sm whitespace-pre-wrap px-5 py-3">{courseRequest.reason}</td>
-                  <td className="px-5 py-3 capitalize">
-                    {courseRequest.status === "approved"
-                      ? "Accepted"
-                      : courseRequest.status === "rejected"
-                        ? "Denied"
-                        : "Pending"}
-                  </td>
-                  <td className="px-5 py-3">
-                    {courseRequest.status === "pending" ? (
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          disabled={workingCourseRequestId === courseRequest.id}
-                          className="rounded-md bg-green-700 px-3 py-2 font-semibold text-white hover:bg-green-800 disabled:opacity-50"
-                          onClick={() => onAcceptCourseRequest(courseRequest)}
-                        >
-                          Accept
-                        </button>
-                        <button
-                          type="button"
-                          disabled={workingCourseRequestId === courseRequest.id}
-                          className="rounded-md border border-red-200 px-3 py-2 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
-                          onClick={() => denyCourseRequest(courseRequest)}
-                        >
-                          Deny
-                        </button>
-                      </div>
-                    ) : <span className="block text-right text-slate-400">Reviewed</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          {renderTable({
+            id: "tutor_applications",
+            title: "Tutor Applications",
+            empty: "No tutor applications have been submitted.",
+            rows: applications,
+            columns: [
+              ["Student number", (item) => item.student_number],
+              ["Applicant", (item) => item.applicant_name],
+              ["Class", (item) => item.class_subject],
+              ["Credentials", (item) => item.credential_url ? (
+                <button type="button" className={btnBlue} onClick={() => downloadCredential(item)}>
+                  Download PDF
+                </button>
+              ) : "Unavailable"],
+              ["Submitted", (item) => new Date(item.time).toLocaleString()],
+              ["Status", (item) => statusBadge(item.status)],
+            ],
+            actions: (item) => renderActions(
+              item,
+              workingApplicationId === item.id,
+              () => reviewApplication(item, "accept"),
+              () => reviewApplication(item, "deny"),
+            ),
+          })}
+
+          {renderTable({
+            id: "course_requests",
+            title: "Course Requests",
+            empty: "No course requests have been submitted.",
+            rows: courseRequests,
+            columns: [
+              ["Student number", (item) => item.student_number],
+              ["Requester", (item) => item.applicant_name],
+              ["Subject", (item) => item.subject],
+              ["Submitted", (item) => new Date(item.time).toLocaleString()],
+              ["Reason", (item) => <span className="whitespace-pre-wrap">{item.reason}</span>],
+              ["Status", (item) => statusBadge(item.status)],
+            ],
+            actions: (item) => renderActions(
+              item,
+              workingCourseRequestId === item.id,
+              () => onAcceptCourseRequest(item),
+              () => denyCourseRequest(item),
+            ),
+          })}
+        </>
       )}
-    </section>
     </div>
   );
 }

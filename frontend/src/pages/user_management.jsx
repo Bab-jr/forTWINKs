@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch as fetch } from "../api.js";
 
-const btnBase = "cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
-const btnNeutral = `${btnBase} text-subtext-1 hover:bg-surface-0 hover:text-text`;
-const btnGreen = `${btnBase} bg-green/20 text-green hover:bg-green hover:text-crust`;
-const btnRed = `${btnBase} text-red hover:bg-red hover:text-crust`;
+const BUTTON =
+  "cursor-pointer rounded-xl px-4 py-2 text-sm font-bold tracking-wide transition hover:brightness-110 active:translate-y-1 active:shadow-none " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender " +
+  "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100";
+const btnNeutral = `${BUTTON} bg-surface-0 text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)]`;
+const btnGreen = `${BUTTON} bg-green text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)]`;
+const btnRed = `${BUTTON} bg-red text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-red),black_25%)]`;
+const CARD = "rounded-xl bg-base ring-2 ring-surface-1 shadow-[0_6px_0_0_var(--color-surface-2)]";
 
-const inputClass = "w-full rounded-lg bg-mantle px-3 py-2 text-base font-semibold text-text ring-2 ring-surface-1 placeholder:text-overlay-0 focus:outline-none focus:ring-lavender xl:text-sm";
+const inputClass = "w-full rounded-xl bg-base px-3 py-2 text-sm font-semibold text-text ring-2 ring-surface-1 placeholder:text-overlay-0 focus:outline-none focus:ring-lavender";
 
 const FIELDS = [
   { key: "name", label: "Name" },
@@ -242,7 +246,7 @@ function User_Management() {
                 type="button"
                 disabled={removingClassStatusKey === `${user.id}:${classStatus.class_id}`}
                 aria-label={`Remove ${user.name} from ${classStatus.subject} as ${classStatus.status}`}
-                className="cursor-pointer rounded-lg px-2 py-1.5 text-xs font-semibold text-red transition hover:bg-red/15 disabled:opacity-50"
+                className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-red ring-2 ring-red transition hover:bg-red/15 disabled:opacity-50"
                 onClick={() => removeClassStatus(user, classStatus)}
               >
                 Remove
@@ -287,18 +291,16 @@ function User_Management() {
 
   function renderTable(title, tableUsers) {
     const heading = (
-      <div className="px-4 pb-2 pt-4 sm:px-5 sm:pt-5">
-        <h2 className="text-xl font-bold text-text">
-          {title} <span className="ml-1 text-sm font-semibold text-subtext-0">({tableUsers.length})</span>
-        </h2>
-      </div>
+      <h2 className="text-2xl font-bold text-text">
+        {title} <span className="ml-1 text-sm font-semibold text-subtext-0">({tableUsers.length})</span>
+      </h2>
     );
 
     if (tableUsers.length === 0) {
       return (
-        <section className="overflow-hidden rounded-2xl bg-base">
+        <section className="space-y-4">
           {heading}
-          <p className="px-5 py-8 text-center font-semibold text-subtext-0">
+          <p className={`${CARD} px-5 py-8 text-center font-semibold text-subtext-0`}>
             No {title.toLowerCase()} found.
           </p>
         </section>
@@ -306,13 +308,13 @@ function User_Management() {
     }
 
     return (
-      <section className="overflow-hidden rounded-2xl bg-base">
+      <section className="space-y-4">
         {heading}
 
         {/* phones and tablets: one card per user */}
-        <ul className="grid gap-3 p-3 sm:p-4 lg:grid-cols-2 xl:hidden">
+        <ul className="grid gap-5 pb-1.5 lg:grid-cols-2 xl:hidden">
           {tableUsers.map((user) => (
-            <li key={user.id} className="rounded-xl bg-mantle p-4">
+            <li key={user.id} className={`${CARD} p-5`}>
               <dl className="space-y-3 text-sm font-semibold text-text">
                 {FIELDS.map((field) => (
                   <div key={field.key}>
@@ -325,15 +327,15 @@ function User_Management() {
                   <dd className="mt-1">{renderClassStatuses(user)}</dd>
                 </div>
               </dl>
-              <div className="mt-4 flex justify-end gap-1">{renderActions(user)}</div>
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-3 pb-1">{renderActions(user)}</div>
             </li>
           ))}
         </ul>
 
         {/* wide screens: table */}
-        <div className="hidden overflow-x-auto xl:block">
+        <div className={`${CARD} hidden overflow-x-auto xl:block`}>
           <table className="w-full min-w-[900px] border-collapse text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-overlay-1">
+            <thead className="text-xs uppercase tracking-wide text-subtext-0 [&_th]:bg-mantle">
               <tr>
                 {FIELDS.map((field) => (
                   <th key={field.key} className="px-5 py-3 font-bold">{field.label}</th>
@@ -342,7 +344,7 @@ function User_Management() {
                 <th className="px-5 py-3 text-right font-bold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-surface-0/60">
+            <tbody className="divide-y-2 divide-surface-0">
               {tableUsers.map((user) => (
                 <tr key={user.id} className="font-semibold text-text transition hover:bg-mantle/60">
                   {FIELDS.map((field) => (
@@ -350,7 +352,7 @@ function User_Management() {
                   ))}
                   <td className="px-5 py-3">{renderClassStatuses(user)}</td>
                   <td className="px-5 py-3">
-                    <div className="flex justify-end gap-1">{renderActions(user)}</div>
+                    <div className="flex flex-wrap items-center justify-end gap-3 pb-1">{renderActions(user)}</div>
                   </td>
                 </tr>
               ))}
@@ -369,11 +371,11 @@ function User_Management() {
   const admins = users.filter((user) => user.is_superuser);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {error && (
         <p
           role="alert"
-          className="rounded-xl bg-red/15 p-3 text-sm font-semibold text-red ring-1 ring-red"
+          className="rounded-xl bg-base px-4 py-3 text-sm font-semibold text-red ring-2 ring-red"
         >
           {error}
         </p>

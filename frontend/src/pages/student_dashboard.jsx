@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch as fetch } from "../api.js";
 
-// shared styles, matching the auth form and admin panel
 const BUTTON =
   "cursor-pointer rounded-xl font-bold tracking-wide transition hover:brightness-110 active:translate-y-1 active:shadow-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender " +
   "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100";
+
 const BUTTON_PRIMARY = `${BUTTON} bg-green text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)]`;
 const BUTTON_SECONDARY = `${BUTTON} bg-surface-0 text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)]`;
 const BUTTON_ACCENT = `${BUTTON} bg-mauve text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-mauve),black_30%)]`;
@@ -20,15 +20,10 @@ const BACKDROP = "fixed inset-0 flex items-center justify-center bg-crust/80 p-3
 const DIALOG =
   "animate-page-in motion-reduce:animate-none max-h-full w-full overflow-y-auto rounded-2xl bg-base p-6 ring-2 ring-surface-0 sm:p-8";
 
-// one color per class letter badge, repeating (full class names so Tailwind picks them up)
 const CARD_COLORS = [
   "bg-mauve", "bg-blue", "bg-peach", "bg-teal", "bg-pink", "bg-green", "bg-maroon",
   "bg-sapphire", "bg-yellow", "bg-lavender", "bg-red", "bg-sky", "bg-flamingo", "bg-rosewater",
 ];
-
-function Logo() {
-  return <img src="/favicon2.svg" alt="" className="size-12 shrink-0 md:size-14" />;
-}
 
 function Student_Dashboard() {
   const [user, setUser] = useState(null);
@@ -297,13 +292,9 @@ function Student_Dashboard() {
 
   return (
     <div className=" flex min-h-dvh flex-col bg-crust text-text">
-      <header className="flex flex-col gap-4 p-3 sm:flex-row sm:items-center sm:justify-between md:p-5">
-        <div className="flex px-5 items-center gap-3">
-          <Logo />
-          <p className="text-2xl font-bold text-text md:text-3xl">forTWINKs</p>
-        </div>
+      <header className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between md:p-5">
+        <img src="/logo.svg" alt="" className="h-auto mx-auto md:mx-0 w-50 relative md:left-5" />
 
-        {/* user card */}
         <div className="flex items-center gap-3 rounded-2xl bg-base p-3 ring-2 ring-surface-0">
           <span
             aria-hidden="true"
@@ -324,9 +315,9 @@ function Student_Dashboard() {
       <main className="flex flex-1 flex-col p-3 pt-0 md:p-5 md:pt-0">
         <section
           aria-label="Available classes"
-          className="flex-1 rounded-2xl border-2 border-surface-2 bg-surface-0 p-3 shadow-[inset_0_6px_0_0_var(--color-surface-2)] sm:p-6 md:rounded-3xl md:p-10"
+          className="flex-1 rounded-2xl border-2 border-surface-2 bg-surface-0 p-6 shadow-[inset_0_6px_0_0_var(--color-surface-2)] sm:p-6 md:rounded-3xl md:p-10"
         >
-          <div className="mb-6">
+          <div className="mt-2 mb-6">
             <h1 className="text-2xl font-bold tracking-tight text-text md:text-3xl">
               Available Classes
             </h1>

@@ -92,7 +92,7 @@ function Admin_Dashboard() {
           </p>
           <button
             type="button"
-            className="cursor-pointer rounded-xl bg-green px-6 py-2.5 text-base font-bold tracking-wide text-crust shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none"
+            className="cursor-pointer rounded-xl bg-green px-6 py-2.5 text-base font-bold tracking-wide  shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none"
             onClick={() => navigate("/login", { replace: true })}
           >
             Return to login
@@ -122,8 +122,8 @@ function Admin_Dashboard() {
         className={
           "w-full cursor-pointer rounded-xl px-4 py-2.5 text-left text-base font-bold tracking-wide transition " +
           (active
-            ? "translate-y-1 bg-mauve text-crust shadow-none"
-            : "bg-surface-0 text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] hover:bg-mauve hover:text-crust hover:shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-mauve),black_30%)] active:translate-y-1 active:shadow-none")
+            ? "translate-y-1 bg-mauve  shadow-none"
+            : "bg-surface-0 text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)] hover:bg-mauve hover: hover:shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-mauve),black_30%)] active:translate-y-1 active:shadow-none")
         }
       >
         {label}
@@ -134,7 +134,7 @@ function Admin_Dashboard() {
   const logoutButton = (
     <button
       type="button"
-      className="w-full cursor-pointer rounded-xl bg-red py-2.5 text-base font-bold tracking-wide text-crust shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-red),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none"
+      className="w-full cursor-pointer rounded-xl bg-red py-2.5 text-base font-bold tracking-wide shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-red),black_25%)] transition hover:brightness-110 active:translate-y-1 active:shadow-none"
       onClick={logout}
     >
       Log out
@@ -142,9 +142,9 @@ function Admin_Dashboard() {
   );
 
   return (
-    <div className="app-background flex min-h-dvh flex-col bg-crust text-text md:flex-row">
+    <div className="flex min-h-dvh flex-col bg-crust text-text md:flex-row">
       {/* phones: top bar with burger */}
-      <header className="sticky top-0 z-30 flex items-center justify-between p-3 md:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b-2 border-surface-1 bg-crust p-3 md:hidden">
         {menuOpen && (
           <button
             type="button"
@@ -155,10 +155,7 @@ function Admin_Dashboard() {
           />
         )}
 
-        <div>
-          <p className="text-xl font-bold text-text">forTWINKs</p>
-          <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-subtext-0">Admin</p>
-        </div>
+        <img src="/logo.svg" alt="forTWINKs" className="h-10 w-auto" />
 
         <button
           type="button"
@@ -200,10 +197,7 @@ function Admin_Dashboard() {
 
       {/* md and up: sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col p-5 md:flex">
-        <div>
-          <p className="text-2xl font-bold text-text">forTWINKs</p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-subtext-0">Admin</p>
-        </div>
+        <img src="/logo.svg" alt="forTWINKs" className="h-auto w-full" />
 
         <nav className="mt-10 space-y-6" aria-label="Admin navigation">
           {tabButtons}
@@ -212,7 +206,7 @@ function Admin_Dashboard() {
         <div className="mt-auto">{logoutButton}</div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col p-3 pt-0 md:p-3 md:pl-0">
+      <main className="flex min-w-0 flex-1 flex-col p-3 md:pl-0">
         <header className="items-center gap-4 px-3 pb-3 pt-1 md:px-6 md:pb-4 md:pt-3">
           <h1 className="text-2xl md:text-right font-bold tracking-tight text-text md:text-4xl">
             {current.title}
