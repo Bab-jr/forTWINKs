@@ -114,6 +114,28 @@
   --color-crust:     #11111b;
 }
 
+.app-background {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.app-background::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+
+  /* tinted from the palette, so it changes with the theme */
+  background-color: color-mix(in srgb, var(--color-mauve) 14%, transparent);
+
+  -webkit-mask: url('/favicon2.svg') center / 120% no-repeat;
+  mask: url('/favicon2.svg') center / 120% no-repeat;
+
+  transform: rotate(-15deg);
+}
+
 @layer base {
   body {
     @apply bg-base text-text font-sans;

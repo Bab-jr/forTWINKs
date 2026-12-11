@@ -12,6 +12,14 @@ function describeDetails(details) {
   return descriptions.join(" · ") || "—";
 }
 
+const CARD = "rounded-xl bg-base ring-2 ring-surface-1 shadow-[0_6px_0_0_var(--color-surface-2)]";
+
+function actionColor(action) {
+  if (/creat|add/i.test(action)) return "bg-green/20 text-green";
+  if (/delet|remov/i.test(action)) return "bg-red/15 text-red";
+  return "bg-blue/15 text-blue";
+}
+
 function Audits() {
   const [auditLogs, setAuditLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,57 +64,83 @@ function Audits() {
     };
   }, [navigate]);
 
-  return (
-    <section>
-      <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Administration</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Audit Logs</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Review database changes, when they occurred, and who performed them.
-        </p>
-      </header>
+  const recordName = (entry) => entry.object_label || `${entry.model_name} #${entry.object_id}`;
+  const actionBadge = (entry) => (
+    <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold capitalize ${actionColor(entry.action)}`}>
+      {entry.action}
+    </span>
+  );
 
-      {error && <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {loading ? (
-        <p className="mt-8 text-slate-600">Loading audit logs...</p>
-      ) : (
-        <div className="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[900px] border-collapse text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-5 py-3 font-semibold">Time</th>
-                <th className="px-5 py-3 font-semibold">User</th>
-                <th className="px-5 py-3 font-semibold">Action</th>
-                <th className="px-5 py-3 font-semibold">Record</th>
-                <th className="px-5 py-3 font-semibold">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {auditLogs.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-slate-500">
-                    No database changes have been recorded.
-                  </td>
-                </tr>
-              ) : auditLogs.map((entry) => (
-                <tr key={entry.id} className="text-slate-700">
-                  <td className="whitespace-nowrap px-5 py-3">
-                    {new Date(entry.timestamp).toLocaleString()}
-                  </td>
-                  <td className="px-5 py-3">{entry.actor_name}</td>
-                  <td className="px-5 py-3 capitalize">{entry.action}</td>
-                  <td className="px-5 py-3">
-                    <span className="font-medium">{entry.object_label || `${entry.model_name} #${entry.object_id}`}</span>
-                    <span className="mt-0.5 block text-xs text-slate-500">{entry.model_name}</span>
-                  </td>
-                  <td className="px-5 py-3">{describeDetails(entry.details)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+  return (
+    <div className="space-y-6">
+      {error && (
+        <p role="alert" className="rounded-xl bg-base px-4 py-3 text-sm font-semibold text-red ring-2 ring-red">
+          {error}
+        </p>
       )}
-    </section>
+
+      {loading ? (
+        <p className="font-semibold text-subtext-0">Loading audit logs...</p>
+      ) : (
+        <section className="space-y-4">
+          <h2 className="text-2xl font-bold text-text">
+            Activity <span className="ml-1 text-sm font-semibold text-subtext-0">({auditLogs.length})</span>
+          </h2>
+
+          {auditLogs.length === 0 ? (
+            <p className={`${CARD} px-5 py-8 text-center font-semibold text-subtext-0`}>
+              No database changes have been recorded.
+            </p>
+          ) : (
+            <>
+              {/* phones and tablets: one card per entry */}
+              <ul className="grid gap-5 pb-1.5 lg:grid-cols-2 xl:hidden">
+                {auditLogs.map((entry) => (
+                  <li key={entry.id} className={`${CARD} p-5 text-sm font-semibold text-text`}>
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="min-w-0 break-words font-bold">{recordName(entry)}</p>
+                      {actionBadge(entry)}
+                    </div>
+                    <p className="text-xs text-subtext-0">{entry.model_name}</p>
+                    <p className="mt-3 break-words">{describeDetails(entry.details)}</p>
+                    <p className="mt-3 text-xs text-subtext-0">
+                      {entry.actor_name} · {new Date(entry.timestamp).toLocaleString()}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+
+              {/* wide screens: table */}
+              <div className={`${CARD} hidden overflow-x-auto xl:block`}>
+                <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+                  <thead className="text-xs uppercase tracking-wide text-subtext-0 [&_th]:bg-mantle">
+                    <tr>
+                      {["Time", "User", "Action", "Record", "Details"].map((label) => (
+                        <th key={label} className="px-5 py-3 font-bold">{label}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y-2 divide-surface-0">
+                    {auditLogs.map((entry) => (
+                      <tr key={entry.id} className="font-semibold text-text transition hover:bg-mantle/60">
+                        <td className="whitespace-nowrap px-5 py-3">{new Date(entry.timestamp).toLocaleString()}</td>
+                        <td className="px-5 py-3">{entry.actor_name}</td>
+                        <td className="px-5 py-3">{actionBadge(entry)}</td>
+                        <td className="px-5 py-3">
+                          {recordName(entry)}
+                          <span className="mt-0.5 block text-xs text-subtext-0">{entry.model_name}</span>
+                        </td>
+                        <td className="px-5 py-3">{describeDetails(entry.details)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+    </div>
   );
 }
 

@@ -9,6 +9,16 @@ function getErrorMessage(data, fallback) {
   return firstError || fallback;
 }
 
+const BUTTON =
+  "cursor-pointer rounded-xl font-bold tracking-wide transition hover:brightness-110 active:translate-y-1 active:shadow-none " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender " +
+  "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100";
+const BUTTON_PRIMARY = `${BUTTON} bg-green text-base shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-green),black_25%)]`;
+const BUTTON_SECONDARY = `${BUTTON} bg-surface-0 text-text shadow-[0_4px_0_0_color-mix(in_srgb,var(--color-surface-0),black_30%)]`;
+
+const PAGE = "app-background flex min-h-dvh flex-col items-center justify-center gap-6 bg-crust p-3 text-text sm:p-6";
+const NOTICE = "rounded-xl bg-mantle px-4 py-3 text-sm font-semibold ring-2";
+
 function Tutor_Application() {
   const { classId } = useParams();
   const navigate = useNavigate();
@@ -113,58 +123,78 @@ function Tutor_Application() {
   }
 
   if (loading) {
-    return <main className="p-8 text-slate-600">Loading tutor application...</main>;
+    return (
+      <main className={PAGE}>
+        <p className="animate-page-in motion-reduce:animate-none font-semibold text-subtext-0">
+          Loading tutor application...
+        </p>
+      </main>
+    );
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 text-slate-900 md:p-10">
-      <section className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Tutor application</p>
-        <h1 className="mt-1 text-2xl font-bold">Apply to tutor a class</h1>
-        {user && (
-          <p className="mt-2 text-sm text-slate-600">
-            {user.name} · {user.student_number}
-          </p>
-        )}
+    <main className={PAGE}>
+      <img src="/logo.svg" alt="forTWINKs" className="h-auto w-50" />
+
+      <section className="animate-page-in motion-reduce:animate-none w-full max-w-md space-y-6 rounded-2xl bg-base p-6 ring-2 ring-surface-0 sm:p-10">
+        <div>
+          <h1 className="text-2xl font-bold sm:text-3xl">Apply to tutor</h1>
+          {user && (
+            <p className="mt-1 text-sm font-semibold text-subtext-0">
+              {user.name} · {user.student_number}
+            </p>
+          )}
+        </div>
 
         {submitted ? (
-          <div className="mt-6">
-            <p role="status" className="rounded-lg bg-green-50 p-4 text-sm font-medium text-green-800">
+          <>
+            <p role="status" className={`${NOTICE} text-green ring-green`}>
               Your tutor application is pending admin review.
             </p>
-            <button
-              type="button"
-              className="mt-5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              onClick={() => navigate("/student-dashboard")}
-            >
+            <button type="button" className={`${BUTTON_PRIMARY} w-full py-2.5`} onClick={() => navigate("/student-dashboard")}>
               Return to dashboard
             </button>
-          </div>
-        ) : !classItem ? (
-          <p role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
-            This class is unavailable for tutor applications.
-          </p>
-        ) : classItem.has_pending_tutor_application ? (
-          <p role="status" className="mt-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-            A tutor application for this class is already pending admin review.
-          </p>
+          </>
+        ) : !classItem || classItem.has_pending_tutor_application ? (
+          <>
+            {!classItem ? (
+              <p role="alert" className={`${NOTICE} text-red ring-red`}>
+                This class is unavailable for tutor applications.
+              </p>
+            ) : (
+              <p role="status" className={`${NOTICE} text-peach ring-peach`}>
+                A tutor application for this class is already pending admin review.
+              </p>
+            )}
+            <button type="button" className={`${BUTTON_SECONDARY} w-full py-2.5`} onClick={() => navigate("/student-dashboard")}>
+              Return to dashboard
+            </button>
+          </>
         ) : (
           <>
-            <div className="mt-5 rounded-lg bg-slate-50 p-4">
-              <p className="font-semibold">{classItem.subject}</p>
-              <p className="mt-1 text-sm text-slate-600">
-                {classItem.day.join(", ")} · {classItem.time.slice(0, 5)} · {classItem.venue}
-              </p>
+            <div className="flex items-center gap-4 rounded-xl bg-mantle p-4">
+              <span
+                aria-hidden="true"
+                className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-mauve text-2xl font-bold uppercase text-crust"
+              >
+                {classItem.subject.trim().charAt(0)}
+              </span>
+              <div className="min-w-0">
+                <p className="break-words text-lg font-bold">{classItem.subject}</p>
+                <p className="text-sm font-semibold text-subtext-0">
+                  {classItem.day.join(", ")} · {classItem.time.slice(0, 5)} · {classItem.venue}
+                </p>
+              </div>
             </div>
 
-            <form className="mt-6 space-y-5" onSubmit={submitApplication}>
+            <form className="space-y-6" onSubmit={submitApplication}>
               {user?.has_tutor_qualifications ? (
-                <p className="rounded-lg bg-blue-50 p-4 text-sm text-blue-800">
+                <p className={`${NOTICE} text-blue ring-blue`}>
                   Your qualifications PDF is already saved and will be reused for this application.
                 </p>
               ) : (
                 <div>
-                  <label htmlFor="qualification-file" className="mb-1.5 block text-sm font-medium text-slate-700">
+                  <label htmlFor="qualification-file" className="mb-2 block text-sm font-bold">
                     Qualifications PDF
                   </label>
                   <input
@@ -173,24 +203,20 @@ function Tutor_Application() {
                     accept=".pdf,application/pdf"
                     required
                     onChange={(event) => setQualificationFile(event.target.files?.[0] || null)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+                    className="w-full cursor-pointer rounded-xl border-2 border-dashed border-mauve p-3 text-sm font-semibold text-subtext-0 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-mauve file:px-3 file:py-2 file:font-bold file:text-crust"
                   />
                 </div>
               )}
-              {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+              {error && <p role="alert" className={`${NOTICE} text-red ring-red`}>{error}</p>}
               <div className="flex justify-end gap-3">
                 <button
                   type="button"
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className={`${BUTTON_SECONDARY} px-4 py-2.5 text-sm`}
                   onClick={() => navigate("/student-dashboard")}
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-wait disabled:opacity-50"
-                >
+                <button type="submit" disabled={submitting} className={`${BUTTON_PRIMARY} px-4 py-2.5 text-sm`}>
                   {submitting ? "Submitting..." : "Submit application"}
                 </button>
               </div>
